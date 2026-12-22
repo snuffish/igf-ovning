@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="sv"><head><meta charset="utf-8">
+<title>Öva IGF med subspindel</title>
+<meta name="description" content="Öva på att programmera en CNC-svarv med subspindel, från tomt program till färdig detalj.">
+<meta name="claude:search" content="Övningsprogram på svenska för IGF-programmering av CNC-svarv med subspindel. Man skapar egna program från grunden i sju steg: ämne, verktyg, form på två sidor, uppspänning, processlista och NC-program. En ritad svarv kör jobbet och stannar vid fel. Har åtta guidade övningar med tips. Kallas även svarvsimulator, CNC-simulator eller IGF-träning.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071a1d);--ink:light-dark(#0f272b,#e9f3f3);--soft:light-dark(#4a6266,#a3bcbe);--line:light-dark(#c9d6d7,#24444a);--pick:light-dark(#ffe58a,#5a4a08);--main:light-dark(#0e4a52,#8fd3d6);--on:light-dark(#fff,#062024);--scene:light-dark(#0e4a52,#0b3940);--red:light-dark(#c22a08,#ff8a6b);--pad:max(2.5vw,16px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,3.4vw,40px);overflow-wrap:anywhere}h2{font-size:28px}h3{font-size:22px;margin-top:26px}p{margin:8px 0 12px;max-width:66ch}
+button{font:inherit;font-weight:600;color:inherit;background:none;border:1px solid var(--line);border-radius:4px;min-height:44px;padding:8px 16px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+@media(hover:hover){button:not(:disabled):hover{border-color:currentColor}}
+.go{background:var(--main);color:var(--on);border-color:var(--main)}
+:focus-visible{outline:3px solid #ff5a36;outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;padding:14px var(--pad)}header h1{flex:1 1 260px}
+select,input:not([type=range]){font:600 17px/1.3 Barlow,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--bg);border:1px solid var(--soft);border-radius:4px;min-height:44px;width:100%;padding:6px 8px}
+[aria-invalid=true]{border:2px solid var(--red)!important}
+/* start */
+#home{max-width:1240px;margin:auto;padding:28px var(--pad)}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px 56px;margin-top:28px;align-items:start}
+.big{font-size:20px;min-height:60px;padding:10px 26px}
+.list{list-style:none;margin:16px 0 0;padding:0}.list li{border-top:1px solid var(--line)}
+.prog{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0}
+.open{display:flex;gap:16px;align-items:center;text-align:left;border:0;padding:4px;flex:1 1 250px}
+.open svg{width:104px;height:60px;flex:none;background:var(--scene);border-radius:4px}.open b{display:block;font-size:19px;overflow-wrap:anywhere}.open small,.exb small{font-size:15px;color:var(--soft);font-weight:500}
+.exb{display:flex;width:100%;gap:14px;align-items:baseline;text-align:left;border:0;padding:11px 4px}.exb span:first-child{color:var(--soft);width:1.2em}.exb small{margin-left:auto}
+@media(hover:hover){.open:hover b,.exb:hover span:nth-child(2){text-decoration:underline;text-underline-offset:4px}}
+/* redigering */
+#task{background:var(--pick);padding:14px var(--pad)}#task p{margin:0 0 10px;font-size:18px}#task button:not(.go){border-color:currentColor}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;border-top:1px solid var(--line)}
+.left{position:sticky;top:0;max-height:100vh;overflow:auto}
+#stage{position:relative;background:var(--scene)}
+svg{display:block;width:100%;height:auto}
+#view text{font-family:Barlow,sans-serif;font-weight:600;fill:#fff;paint-order:stroke;stroke:#0b3940;stroke-width:.28em;stroke-linejoin:round}#view .bn{fill:#0f272b;stroke:none}#view [data-row]{cursor:pointer}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px;padding:8px 14px}.seg button:first-child{border-radius:4px 0 0 4px;margin:0}.seg button:last-child{border-radius:0 4px 4px 0}
+#ctl{background:var(--scene);color:#fff;padding:2px var(--pad) 16px}#ctl button{border-color:#6fa5aa}#ctl .go{background:#ffd23f;color:#0f272b;border-color:#ffd23f;min-width:104px}#ctl [aria-pressed=true]{background:#fff;color:#0f272b}
+#ctl .bar{justify-content:space-between}
+#ctl .top{display:flex;gap:12px;align-items:center;padding-top:8px;min-height:62px}#now{flex:1;font-size:19px;font-weight:600;min-height:1.5em;line-height:1.35;padding:2px 0}#now.stop{background:#fff;color:#a32205;padding:8px 12px;border-radius:4px}
+.read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+.read b{display:block;font:700 25px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}.read span{font-size:14px;color:#bfe0e1}
+input[type=range]{width:100%;height:44px;accent-color:#ffd23f;margin:0;display:block}
+#chk{padding:14px var(--pad) 18px}#chk ul{list-style:none;padding:0;margin:8px 0 0}#chk li{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}#chk li button:first-child{flex:1 1 260px;text-align:left;font-weight:500}#chk .fel{border:2px solid var(--red)}#chk .fel b{color:var(--red)}
+#side{padding:14px var(--pad) 28px;scroll-margin-top:0}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:22px}
+nav button{padding:6px 8px;text-align:left;line-height:1.2;font-size:16px;position:relative}nav small{display:block;font-size:14px;font-weight:500}nav [aria-current]{background:var(--main);color:var(--on);border-color:var(--main)}
+nav i{position:absolute;top:5px;right:7px;font-style:normal;font-size:14px;color:var(--red)}nav [aria-current] i{color:inherit}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:4px 14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.f.w{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.f small{display:block;font-size:15px;color:var(--soft);line-height:1.35}
+.els{list-style:none;margin:12px 0 0;padding:0}
+.el{display:grid;grid-template-columns:30px minmax(0,1fr) 44px;gap:4px 10px;padding:8px;border-bottom:1px solid var(--line);align-items:center}
+.el.on{background:var(--pick)}.no{width:28px;height:28px;border-radius:50%;background:var(--main);color:var(--on);font-weight:600;font-size:15px;display:grid;place-items:center}
+.fl{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}.fl strong{flex:0 0 66px}.fl label{display:flex;align-items:center;gap:6px;color:var(--soft)}.el.on label{color:inherit}.fl input{width:74px}.fl .v{width:58px}.fl select{width:96px}.co{display:flex;gap:6px;align-items:center}.fl em{font-style:normal;font-weight:600}
+.x{padding:0;font-size:22px;line-height:1;border-color:transparent}
+.add{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:8px 0 0}.add button{padding:8px 4px;font-size:15px;line-height:1.2}.add svg{width:44px;height:30px;margin:0 auto 2px}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;margin:12px 0}.tools label{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;font-weight:600}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;color:var(--soft);padding:6px 4px;font-size:14px}td{border-top:1px solid var(--line);padding:3px 4px;white-space:nowrap}
+td>button{border:0;padding:4px;text-align:left}td input:not([type=range]){width:54px;padding:4px 5px;font-size:16px}
+tr.on td{background:var(--pick)}tr.err td:nth-child(2){color:var(--red)}tr.more td{border:0;white-space:normal;padding:4px 8px 12px}tr.more p{margin:0 0 8px;font-size:16px}tr.more div{position:sticky;left:8px;max-width:min(520px,calc(100vw - 48px))}tr.more button{padding:8px 12px;border:1px solid color-mix(in srgb,currentColor 45%,transparent)}
+.red{color:var(--red);font-weight:600}
+.pick{display:grid;gap:6px;margin-top:10px}.pick button{text-align:left;font-weight:500}.pick b{margin-right:8px}
+pre{margin:0;max-height:480px;overflow:auto;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);padding:12px;border-radius:4px}
+.next{margin-top:26px;justify-content:flex-end}
+footer{padding:16px var(--pad) 28px;color:var(--soft);font-size:15px;border-top:1px solid var(--line)}footer p{margin:0 0 6px;max-width:95ch}
+#home+footer{max-width:none}
+[hidden]{display:none!important}
+@media(max-width:900px){.two,main{grid-template-columns:minmax(0,1fr)}.left{display:contents}#stage{position:sticky;top:0;z-index:5}#stage{order:1}#ctl{order:2}#side{order:3;scroll-margin-top:47vw}#chk{order:4;border-top:1px solid var(--line)}}
+@media(max-width:480px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{font-size:15px;padding:6px 7px}nav small{display:inline;margin-right:5px}nav i{top:-7px;right:4px;background:var(--bg);padding:0 3px;line-height:1.2}nav [aria-current] i{color:var(--red)}.tools{grid-template-columns:minmax(0,1fr)}.add{grid-template-columns:repeat(3,minmax(0,1fr))}.fl strong{flex-basis:100%}#ctl .seg button{padding:8px 10px}}
+</style></head><body>
+<section id="home"><h1>Öva IGF med subspindel</h1><p>Programmera en detalj från tomt ämne till färdigt jobb. Den ritade svarven kör programmet och stannar om något är fel.</p>
+<div class="bar"><button id="install" hidden>Installera som app</button></div>
+<div class="two"><section><h2>Mina program</h2><div class="bar" style="margin-top:14px"><button class="go big" id="new">Nytt tomt program</button><button id="newex">Börja med exempeldetaljen</button></div><p id="gone" role="status" hidden></p><ul class="list" id="progs"></ul></section>
+<section><h2>Övningar</h2><p>Korta uppgifter som rättas direkt. En bra början om du är ny.</p><ul class="list" id="exs" style="margin-top:8px"></ul></section></div></section>
+<section id="ed" hidden><header><button id="back">Till start</button><h1 id="name"></h1><div class="bar"><button id="undo">Ångra</button><button id="redo">Gör om</button><button id="reset">Börja om övningen</button></div></header>
+<div id="task"><p id="goal"></p><p id="hint" hidden></p><div class="bar"><button id="tip">Visa tips</button><button id="nextex">Nästa övning</button><strong id="done" role="status"></strong></div></div>
+<main><div class="left"><div id="stage"><svg id="view" viewBox="0 0 960 430" role="img" aria-labelledby="now"></svg></div>
+<div id="ctl"><div class="top"><div id="now" role="status"></div><div class="seg" role="group" aria-label="Bild"><button id="vr">Ritning</button><button id="vk">Körning</button></div></div><div class="read"><div><span>X (diameter)</span><b id="rx"></b></div><div><span>Z</span><b id="rz"></b></div><div><span>Varv/min</span><b id="rn"></b></div><div><span>Körtid, cirka</span><b id="rt"></b></div></div>
+<input type="range" id="time" min="0" max="1000" value="1000" aria-label="Spola i körningen">
+<div class="bar"><div class="bar"><button class="go" id="play">Spela</button><button id="one">Nästa process</button></div><div class="seg" role="group" aria-label="Hastighet"><button id="sp1">Långsamt</button><button id="sp2">Normalt</button><button id="sp3">Snabbt</button></div></div></div>
+<div id="chk"><h2>Kontroll</h2><div id="msgs" aria-live="polite"></div></div></div>
+<div id="side"><nav id="nav" aria-label="Steg"></nav><div id="panel"></div></div></main></section>
+<footer><p><b>Bara för övning.</b> NC-programmet är förenklat och får inte köras i maskinen. Skärdata är exempelvärden.</p><p>Fristående övningsprogram, inte gjort av Okuma. Processnamnen liknar dem på en svensk P300L-skärm, men knappar och ordning är förenklade. NC-raden för utkast är påhittad. Er maskin har en egen.</p><p>Dina program sparas i den här webbläsaren på den här datorn. De försvinner om du rensar webbläsarens data.</p></footer>
+<script>
+{
+const $=i=>document.getElementById(i),cl=o=>JSON.parse(JSON.stringify(o)),sv=(n,d=1)=>n.toFixed(d).replace('.',',').replace('-','−'),fm=n=>String(+(+n).toFixed(3)).replace('.',','),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),mod=(a,n)=>((a%n)+n)%n;
+const MF={'Stål':1,'Rostfritt':.65,'Aluminium':2},TK={'':'Tom plats',gy:'Grovstål utvändigt',fy:'Finstål utvändigt',sp:'Spårstål',gn:'Gängstål',bo:'Borr',id:'Svarvbom invändigt',av:'Avsticksstål'};
+const stdT=()=>['','','gy','fy','gn','','sp','','bo','id','','av'];
+const blank=()=>({mat:'Stål',od:60,len:80,pm:1,pm2:1,sub:1,av:3,gw:3,ut:97,grip:20,max:3000,nc:'CALL UTKAST POS=100',el1:[],el2:[],bor:{d:0,dj:86},id1:{d:0,dj:30},id2:{d:0,dj:15},ov:{},tools:stdT(),seq:[],txt:{}});
+const base=()=>({...blank(),grip:40,seq:'auto',el1:[{k:'PLAN',x:30,h:'F',v:1},{k:'GÄNGA',z:-20,p:2},{k:'SPÅR',b:5,x:26},{k:'PLAN',x:50,h:'F',v:1},{k:'LÄNGS',z:-45}],el2:[{k:'PLAN',x:40,h:'F',v:1},{k:'LÄNGS',z:-20}],bor:{d:16,dj:86},id1:{d:20,dj:30},id2:{d:24,dj:15}});
+const DN={gp:'Grovplanar ändytan.',gl:'Grovsvarvar utvändigt och lämnar lite material till finskäret.',fp:'Finplanar ändytan till färdigt mått.',fl:'Finsvarvar utvändigt till färdigt mått.',sp:'Svarvar spåret.',gn:'Svarvar gängan i flera skär.',bo:'Borrar hålet i centrum.',gi:'Grovsvarvar hålet invändigt.',fi:'Finsvarvar hålet till färdigt mått.',grip:'Subspindeln kör fram och greppar detaljen.',av:'Kapar av detaljen från stången.',lr:'Subspindeln tar med sig detaljen från huvudspindeln.',ut:'Utkast: subspindeln öppnar och släpper detaljen.'};
+const desc=k=>DN[k]||DN[k.slice(2)]||'Din egen NC-rad.';
+let S={v:2,at:'home',progs:[],done:[]},P=blank(),st={tab:0,sel:0,ps:0,t:1e9,rit:1,seen:0},B,run=false,stop=1e9,fast=1,last=0,fs=15,hist=[],fut=[],prev='',gone=null,bad='',CY=215;
+const own=()=>S.at=='own',prog=()=>S.progs.find(p=>p.id==S.id);
+
+// Formen: element -> kontur. Z är 0 på sidans planyta och negativt in i detaljen.
+function corner(p0,p1,p2,h,v){const l1=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),l2=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]),a=[(p1[0]-p0[0])/l1,(p1[1]-p0[1])/l1],b=[(p2[0]-p1[0])/l2,(p2[1]-p1[1])/l2],c=Math.min(1,a[0]*b[0]+a[1]*b[1]),th=Math.acos(c);if(!(th>.02))return{t:0,q:[p1]};
+ const t=h=='F'?v:v*Math.tan(th/2),A=[p1[0]-a[0]*t,p1[1]-a[1]*t];if(h=='F')return{t,q:[A,[p1[0]+b[0]*t,p1[1]+b[1]*t]]};
+ const n=[(b[0]-c*a[0])/Math.sin(th),(b[1]-c*a[1])/Math.sin(th)],C=[A[0]+n[0]*v,A[1]+n[1]*v],q=[];for(let k=0;k<=8;k++){const f=th*k/8;q.push([C[0]-n[0]*v*Math.cos(f)+a[0]*v*Math.sin(f),C[1]-n[1]*v*Math.cos(f)+a[1]*v*Math.sin(f)])}return{t,q}}
+const hasC=(el,i)=>el[i+1]&&el[i].k!='SPÅR'&&el[i+1].k!='SPÅR';
+function build(el,side,gw=3){let z=0,r=0;const pt=[[0,0]],gs=[],th=[],gr=[],er=[];
+ el.forEach((e,i)=>{const s=[z,r],n=el[i+1],bad=t=>er.push(`Sida ${side}, rad ${i+1}: ${t}`);
+  if(!r&&e.k!='PLAN')bad('Börja med PLAN, så att det finns en diameter.');
+  else if(e.k=='PLAN'){if(e.x/2<=r)bad(`PLAN ska gå utåt. X måste vara större än ${fm(r*2)}.`);else r=e.x/2}
+  else if(e.k=='SPÅR'){if(e.b<gw)bad(`Spåret måste vara minst ${fm(gw)} mm, lika brett som stålet.`);if(e.x/2>=r)bad(`Spårets X måste vara mindre än ${fm(r*2)}.`);gr.push({z0:z,b:e.b,rb:e.x/2,rt:r});gs[i]=[s,[z,e.x/2],[z-e.b,e.x/2],[z-e.b,r]];z-=e.b}
+  else if(e.z>=z)bad(`Z måste vara längre in än ${fm(z)}.`);
+  else if(e.k=='KONA'&&e.x/2<r)bad(`KONA ska gå utåt. X måste vara minst ${fm(r*2)}.`);
+  else{if(e.k=='GÄNGA')th.push({z0:z,z1:e.z,r,p:e.p,g:n&&n.k=='SPÅR'?n:null,i});z=e.z;if(e.k=='KONA')r=e.x/2}
+  pt.push([z,r])});
+ const T=[0],Q=[[pt[0]]];for(let i=1;i<pt.length;i++){const e=el[i-1];let k={t:0,q:[pt[i]]};if(!er.length&&hasC(el,i-1)&&e.h&&e.v>0)k=corner(pt[i-1],pt[i],pt[i+1],e.h,e.v);T[i]=k.t;Q[i]=k.q}
+ for(let i=1;i<pt.length;i++){const l=Math.hypot(pt[i][0]-pt[i-1][0],pt[i][1]-pt[i-1][1]);if(T[i]+T[i-1]>l+1e-6){er.push(`Sida ${side}, rad ${T[i]?i:i-1}: hörnet är för stort för formen. Minska fasen eller radien.`);Q[i]=[pt[i]];Q[i-1]=[pt[i-1]];T[i]=T[i-1]=0}}
+ return{c:Q.flat(),seg:el.map((e,i)=>gs[i]||[Q[i][Q[i].length-1],...Q[i+1]]),pt,th,gr,er,z,r}}
+const prof=(K,z)=>{const c=K.c;for(let i=1;i<c.length;i++)if(c[i-1][0]>=z&&c[i][0]<=z&&c[i-1][0]>c[i][0])return c[i-1][1]+(c[i][1]-c[i-1][1])*(z-c[i-1][0])/(c[i][0]-c[i-1][0])};
+// Färdig detalj enligt ritningen, utan bearbetning
+function target(P,A,C,zs){const o=P.od/2,br=P.bor.d/2,u=[],l=[],n=[];zs.forEach((z,i)=>{let a=o,b=o,h=0;for(const[K,q]of P.sub?[[A,z],[C,-P.len-z]]:[[A,z]]){if(q>0)continue;const r=prof(K,q);if(r!=null)a=b=Math.min(a,r);for(const g of K.gr)if(q<g.z0&&q>g.z0-g.b)a=b=Math.min(a,g.rb);for(const t of K.th)if(q<t.z0&&q>t.z1)for(const[w,s]of[[0,0],[1,t.p/2]]){const y=t.r-Math.max(0,.6134*t.p-Math.abs(mod(q+s,t.p)-t.p/2)*1.732);if(w)b=Math.min(b,y);else a=Math.min(a,y)}}
+  if(br&&z>-P.bor.dj)h=Math.min(br,(z+P.bor.dj)*1.66);if(br&&z>-P.id1.dj)h=Math.max(h,P.id1.d/2);if(P.sub&&br&&-P.len-z>-P.id2.dj&&P.id2.d/2>br)h=Math.max(h,P.id2.d/2);u[i]=a;l[i]=b;n[i]=h});return{u,l,i:n}}
+
+function make(){
+ const o=P.od/2,m=MF[P.mat],A=build(P.el1,1,P.gw),C=build(P.sub?P.el2:[],2,P.gw),all=[],mv=[],br=P.bor.d/2,pm2=P.sub?P.pm2:0;
+ const add=(n,key,kind,side,cs,f,ap,rd,g)=>{const v=P.ov[key]||{},t=kind?P.tools.indexOf(kind)+1:0,p={n,key,kind,t,e:side,o:t&&side==2?t+10:t,cs:v.cs??Math.round(cs*m/5)*5,f:v.f??f,ap:ap&&(v.ap??ap),side,g,mv:[]};p.rot=Math.round(p.cs*1000/Math.PI/Math.max(rd*2,1));p.red=p.rot>P.max;all.push(p);return p};
+ const ev=(n,k,d)=>{const p=add(n,k,'',0,0,0,0,o,'ev');p.txt=desc(k);p.mv=[{ev:1,a:[0,0],b:[0,0],d}];return p};
+ const h=pm=>[pm+34,o+16],seq=(p,pm,q)=>{let a=h(pm);[...q,h(pm)].forEach(b=>{p.mv.push({a,b});a=b})};
+ for(const[s,K,pm]of P.sub?[[1,A,P.pm],[2,C,P.pm2]]:[[1,A,P.pm]]){const id=s==1?P.id1:P.id2,k='s'+s,r1=K.c[1]?K.c[1][1]:o,first=P['el'+s][0]?.x/2||o,h2=s==2&&br&&P.bor.dj>=P.len+P.pm2+br/1.66?Math.max(.1,br-1):-.8;
+  let p=add('GRV YD PLAN',k+'gp','gy',s,200,.25,2,first,'od'),q=[];for(let z=pm-p.ap;;z-=p.ap){z=Math.max(z,.2);q.push([z,o+2],[z,h2,1],[z+1.5,h2],[z+1.5,o+2]);if(z<=.2)break}seq(p,pm,q);
+  const cut=K.c.slice(1);
+  if((K.c.length>2||K.r&&K.r<o)&&!K.er.length){p=add('GRV YD <',k+'gl','gy',s,200,.25,2.5,Math.max(K.r,1),'od');q=[[3,o+2]];
+   for(let r=o-p.ap;r>r1+.2;r-=p.ap){let z=0;for(let i=1;i<cut.length;i++){const[a,b]=[cut[i-1],cut[i]];if(b[1]+.2<=r)z=b[0];else{if(a[1]+.2<r&&b[0]<a[0])z=a[0]+(b[0]-a[0])*(r-.2-a[1])/(b[1]-a[1]);break}}if(z<-.5)q.push([3,r],[z+.1,r,1],[z+.8,r+.7],[3,r+.7])}
+   const con=(d,dz)=>[[2,Math.max(0,r1-2+d)],...cut.map(a=>[a[0]+dz,a[1]+d,1]),[K.z+dz,o+1.5,1]];
+   q.push([3,r1+3],...con(.2,.1));seq(p,pm,q);
+   p=add('FIN YD PLAN',k+'fp','fy',s,200,.12,0,first,'od');seq(p,pm,[[0,first+2],[0,h2,1],[2,h2],[2,o+2]]);
+   p=add('FIN YD <',k+'fl','fy',s,200,.12,0,Math.max(K.r,1),'od');seq(p,pm,[[3,o+2],...con(0,0),[K.z,o+4]]);
+   if(K.gr.length){p=add('SPÅR YD',k+'sp','sp',s,120,.08,0,K.gr[0].rt,'gr');q=[];K.gr.forEach(g=>{for(let z=g.z0-P.gw;;z-=P.gw*.83){z=Math.max(z,g.z0-g.b);q.push([z,o+2],[z,g.rb,1],[z,o+2]);if(z<=g.z0-g.b)break}});seq(p,pm,q)}
+   if(K.th.length){const t0=K.th[0];p=add('GNG YD <',k+'gn','gn',s,100,t0.p,0,t0.r,'th');p.fix=1;q=[];K.th.forEach(g=>{const D=.6134*g.p,s0=g.z0+2*g.p,e=g.z1-(g.g?Math.min(2,g.g.b/2):0);q.push([s0,g.r+3]);[.35,.6,.8,.92,1].forEach(d=>q.push([s0,g.r-D*d],[e,g.r-D*d,1,{d:D*d,p:g.p,r:g.r}],[e,g.r+3],[s0,g.r+3]))});seq(p,pm,q)}}
+  else{p=add('FIN YD PLAN',k+'fp','fy',s,200,.12,0,first,'od');seq(p,pm,[[0,o+2],[0,h2,1],[2,h2],[2,o+2]])}
+  if(s==1&&br){p=add('BOR BLN',k+'bo','bo',1,80,.12,0,br,'dr');p.fix=1;seq(p,pm,[[pm+4,0],[-P.bor.dj,0,1],[pm+4,0]])}
+  if(br&&id.d/2>br&&id.dj>0){const R=id.d/2;p=add('GRV ID <',k+'gi','id',s,160,.2,1.5,R,'id');q=[[4,br]];for(let r=br+p.ap;;r+=p.ap){r=Math.min(r,R-.2);if(r>br)q.push([2,r],[-id.dj+.1,r,1],[-id.dj+.1,r-.6],[2,r-.6]);if(r>=R-.2)break}seq(p,pm,[...q,[4,br]]);
+   p=add('FIN ID <',k+'fi','id',s,160,.1,0,R,'id');seq(p,pm,[[2,R],[-id.dj,R,1],[-id.dj,Math.max(br-.5,0),1],[4,Math.max(br-.5,0)]])}
+  if(s==1){if(P.sub)ev('NC-PROGRAM','grip',1.8);p=add('AVSTICK','av','av',1,120,.08,0,o,'cu');const z=-P.len-pm2-P.av;seq(p,pm,[[pm+3,o+5],[z,o+5],[z,o+1],[z,-.8,1],[z,o+5],[pm+3,o+5]]);if(P.sub)ev('ÖVERFÖRING LR','lr',1.8)}
+ }
+ if(P.sub)ev('NC-PROGRAM','ut',1.6);
+ const std=all.slice(),pr=P.seq=='auto'?std:P.seq.map(k=>{if(k.startsWith('nc')){const p=ev('NC-PROGRAM',k,1);p.txt=P.txt[k]?.trim()||'Tom NC-rad.';return p}return std.find(p=>p.key==k)}).filter(Boolean);
+ // tider: d är tiden på skärmen, real är uppskattad tid i maskinen
+ let T=0,real=0,E=1,D=0;pr.forEach((p,i)=>{p.t0=T;p.E=E;p.D=D;if(p.key=='grip')E=0;if(p.key=='lr')D=1;if(p.key=='ut')E=1;if(p.t)real+=3;p.mv.forEach(v=>{v.i=i;v.f=v.b[2];v.th=v.b[3];const l=Math.hypot(v.b[0]-v.a[0],v.b[1]-v.a[1]);v.d=v.d||Math.max(.04,l/(v.f?(p.g=='th'?55:p.g=='gr'||p.g=='cu'?13:32):170));v.t=T;T+=v.d;v.real=real;real+=v.ev?5:v.f?l/(p.f*rpm(p,(Math.abs(v.a[1])+Math.abs(v.b[1]))/2))*60:l/250;mv.push(v)});p.t1=T});
+ const zj=P.pm-P.ut,G=.2,z0=zj-30,N=Math.max(1,Math.round((P.pm-z0)/G)),zs=Array.from({length:N},(_,i)=>z0+G*(i+.5));B={A,C,std,pr,mv,T,real,zj,G,N,zs,pm2,sn:[]};
+ const a={u:Array(N).fill(o),l:Array(N).fill(o),i:Array(N).fill(0)};B.raw=cp(a);pr.forEach(p=>{B.sn.push(cp(a));p.mv.forEach(v=>v.f&&cut(a,p,v,1))});B.fin=a;B.tg=target(P,A,C,zs);
+ let d=0;zs.forEach((z,i)=>{if(z>-P.len+.3&&z<-.3&&(Math.abs(a.u[i]-B.tg.u[i])>.4||Math.abs(a.i[i]-B.tg.i[i])>.4))d+=G});B.diff=d;
+ B.i0=zs.findIndex(z=>z>-P.len);B.i1=zs.findIndex(z=>z>0);if(B.i1<0)B.i1=N;if(B.i0<0)B.i0=0;
+ const c=contact(P.grip);B.rg=c.r||o;B.er=check(c);B.al=null;
+ B.er.filter(e=>e.f).forEach(e=>{const i=e.k?pr.findIndex(p=>p.key==e.k):-1;if(e.k&&i<0)return;if(!B.al||i<B.al.i)B.al={i,t:e.t}});if(!pr.length&&!B.al)B.al={i:-1,t:'Processlistan är tom. Lägg till processer först.'}}
+const cp=a=>({u:a.u.slice(),l:a.l.slice(),i:a.i.slice()}),lim=()=>B.al?B.al.i<0?0:B.pr[B.al.i].t0:B.T;
+const rpm=(p,r)=>p.fix?Math.min(P.max,p.rot):Math.min(P.max,p.cs*1000/Math.PI/Math.max(Math.abs(r)*2,.5));
+function contact(g){let r=0,con=0,th=0;const on=z=>z>-g&&z<0;B.zs.forEach((z,i)=>{if(on(z))r=Math.max(r,B.tg.u[i])});B.zs.forEach((z,i)=>{if(on(z)&&B.tg.u[i]>r-.1){con+=B.G;if(B.A.th.some(g=>z<g.z0&&z>g.z1))th=1}});return{r,con,th}}
+function cut(a,p,v,k){const m=p.side==2,z1=v.a[0],r1=v.a[1],z2=z1+(v.b[0]-z1)*k,r2=r1+(v.b[1]-r1)*k,w=p.g=='gr'?P.gw:p.g=='cu'?P.av:p.g=='od'&&Math.abs(z2-z1)<.01?(z1>=0?4:.2):0,lo=Math.min(z1,z2),hi=Math.max(z1,z2)+w,br=P.bor.d/2;
+ for(let i=0;i<B.N;i++){const z=m?-P.len-B.zs[i]:B.zs[i];
+  if(p.g=='dr'){if(z>z2)a.i[i]=Math.max(a.i[i],Math.min(br,(z-z2)*1.66));continue}
+  if(z<lo||z>hi)continue;
+  if(v.th){const t=v.th;for(const[n,s]of[['u',0],['l',t.p/2]]){const q=Math.abs(mod(z+s,t.p)-t.p/2);a[n][i]=Math.min(a[n][i],t.r-Math.max(0,t.d-q*1.732))}continue}
+  const r=Math.max(0,!w&&Math.abs(z2-z1)>.01?r1+(r2-r1)*(z-z1)/(z2-z1):p.g=='id'?Math.max(r1,r2):Math.min(r1,r2));
+  if(p.g=='id')a.i[i]=Math.max(a.i[i],r);else{a.u[i]=Math.min(a.u[i],r);a.l[i]=Math.min(a.l[i],r)}}}
+function at(t){if(!B.mv.length)return{a:B.raw,k:0};t=Math.min(t,B.T);const v=B.mv.find(v=>t<v.t+v.d)||B.mv[B.mv.length-1],p=B.pr[v.i],a=cp(B.sn[v.i]),k=Math.min(1,(t-v.t)/v.d);for(const q of p.mv){if(q==v)break;if(q.f)cut(a,p,q,1)}if(v.f)cut(a,p,v,k);return{v,p,a,k,z:v.a[0]+(v.b[0]-v.a[0])*k,r:v.a[1]+(v.b[1]-v.a[1])*k}}
+
+// Kontroll. f = fel, todo = kvar att göra, b = steg, k = process där körningen stannar
+function check(ct){const e=[],o=P.od/2,f=(t,b,k)=>e.push({f:1,t,b,k}),w=(t,b)=>e.push({t,b}),todo=(t,b,fix)=>e.push({todo:1,t,b,fix}),{A,C,pr}=B;
+ A.er.forEach(t=>f(t,2));C.er.forEach(t=>f(t,3));
+ (P.sub?[[A,1],[C,2]]:[[A,1]]).forEach(([K,s])=>{const L=P['el'+s];if(!L.length)todo(`Sida ${s} är tom. Lägg till PLAN först.`,s+1);if(K.r>o)f(`Sida ${s} är större än ämnet. Största X är ${fm(P.od)}.`,s+1);
+  K.th.forEach(g=>{const n=L[g.i+1],kd=2*(g.r-.6134*g.p);if(n&&n.k!='SPÅR')w(`Sida ${s}: gängan saknar spår efter sig. Gängstålet har ingenstans att stanna.`,s+1);if(g.g&&g.g.x>kd)w(`Sida ${s}: spåret efter gängan är för grunt. X bör vara högst ${fm(Math.floor(kd*10)/10)}.`,s+1)})});
+ if(-A.z-C.z>P.len+.01)f(P.sub?`Sida 1 och sida 2 går in i varandra. Tillsammans är de ${fm(-A.z-C.z)} mm, men detaljen är ${fm(P.len)} mm.`:`Formen är längre än detaljen, som är ${fm(P.len)} mm.`,P.sub?3:2);
+ const br=P.bor.d;for(const[d,s]of P.sub?[[P.id1,1],[P.id2,2]]:[[P.id1,1]])if(d.d>0&&d.dj>0){if(!br)f(`Sida ${s}: invändig svarvning behöver ett borrat hål. Skriv en diameter på BOR under Sida 1.`,2);else if(d.d<=br)w(`Sida ${s}: ID är inte större än borrhålet, så inget svarvas invändigt.`,s+1);else if(s==2&&P.bor.dj<P.len)f(`Borrhålet når inte sida 2. BOR, djup måste vara minst ${fm(P.len)}.`,2)}
+ let wall=99;B.zs.forEach((z,i)=>{if(z>-P.len+.5&&z<-.5&&B.tg.i[i])wall=Math.min(wall,Math.min(B.tg.u[i],B.tg.l[i])-B.tg.i[i])});if(wall<=0)f('Hålet går igenom väggen. Minska hålet eller öka ytterdiametern.',2);else if(wall<2)w(`Väggen är bara ${sv(wall)} mm som tunnast.`,2);
+ const early=own()&&!pr.length,g=(t,k)=>early?todo(t,4,{t:'Räkna ut åt mig',a:'setup'}):f(t,4,k),need=P.pm+P.len+B.pm2+P.av+5;if(P.ut<need)g(`Avsticket går för nära backen. UTSTICK måste vara minst ${fm(need)} mm.`,'av');else if(P.ut>need+40)w('Ämnet sticker ut onödigt långt. Det kan vibrera.',4);
+ if(P.sub){if(P.grip>P.len+C.z-2)g(`Stålet krockar med subspindelns backar på sida 2. GREPPLÄNGD får vara högst ${fm(P.len+C.z-2)} mm.`,'s2gp');if(P.el1.length||!own()){if(ct.th)g('Subspindeln greppar på gängan. Då förstörs den.','grip');else if(ct.con<8)w(`Subspindeln håller bara på ${fm(Math.round(ct.con))} mm. Den bör ha minst 8 mm.`,4)}}
+ // ordning
+ const at=k=>pr.findIndex(p=>p.key==k),nm=k=>{const p=B.std.find(p=>p.key==k);return p?p.n.replace(' <','')+(p.side==2?' på sida 2':''):k},av=at('av'),lr=at('lr'),ut=at('ut'),gp=at('grip');
+ const miss=B.std.filter(p=>at(p.key)<0);
+ if(!pr.length)todo('Processlistan är tom.',5,{t:'Föreslå processer',a:'all'});else if(miss.length)todo(`Saknas i processlistan: ${miss.slice(0,4).map(p=>nm(p.key)).join(', ')}${miss.length>4?` och ${miss.length-4} till`:''}.`,5,{t:'Lägg till',a:'miss'});
+ pr.forEach((p,i)=>{if(p.kind&&!p.t)f(`${p.n.replace(' <','')} saknar verktyg. Lägg in ${TK[p.kind].toLowerCase()} i revolvern.`,1,p.key);
+  if(ut>=0&&i>ut&&p.kind)f(`${nm(p.key)} ligger efter utkastet. Då finns ingen detalj kvar.`,5,p.key);
+  else if(p.side==2&&(lr<0||i<lr))f(`${nm(p.key)} måste ligga efter ÖVERFÖRING LR.`,5,p.key);
+  else if(p.side==1&&p.key!='av'&&av>=0&&i>av)f(`${nm(p.key)} måste ligga före AVSTICK.`,5,p.key)});
+ if(P.sub){if(av>=0&&(gp<0||gp>av))f('Detaljen faller när den kapas. Subspindeln måste greppa före AVSTICK.',5,'av');if(lr>=0&&(av<0||av>lr))f('Kapa med AVSTICK före ÖVERFÖRING LR.',5,'lr');if(ut>=0&&(lr<0||lr>ut))f('Utkastet måste ligga efter ÖVERFÖRING LR.',5,'ut')}
+ for(const s of['s1','s2'])for(const[a,b,hard]of[['gp','gl',0],['gp','fp',1],['gl','fl',1],['fl','sp',0],['fl','gn',1],['sp','gn',0],['bo','gi',1],['gi','fi',1]]){const x=at(s+a),y=at(s+b);if(x>=0&&y>=0&&x>y)(hard?f:w)(`${nm(s+a)} bör ligga före ${nm(s+b)}.`,5,s+b)}
+ for(const k of['s1gi','s2gi','s1fi','s2fi'])if(at(k)>=0&&at('s1bo')<0){f(`${nm(k)} behöver BOR BLN först.`,5,k);break}
+ const rd=pr.filter(p=>p.red);if(rd.length)w(`${rd.length} ${rd.length==1?'process har':'processer har'} rött varvtal, över max ${P.max}. Sänk CT.S.`,5);
+ return e.sort((a,b)=>(b.f||0)-(a.f||0)||(a.todo||0)-(b.todo||0))}
+
+const ex=[
+ {n:'Se hela jobbet',g:'Tryck på Spela och titta på hela jobbet, från planing till utkast. Lägg märke till när subspindeln tar över.',h:'Spela är den gula knappen under svarven. Går det för fort väljer du Långsamt.',ok:()=>st.seen},
+ {n:'Ändra en diameter',g:'Ritningen har ändrats. Den stora diametern på sida 1 ska vara 52 i stället för 50. Ändra formen.',h:'Tryck på steget Sida 1. Leta upp raden PLAN där det står X 50. Skriv 52.',ok:()=>B.A.r==26&&P.el1[0]?.x==30},
+ {n:'Byt gänga',g:'Gängan på sida 1 ska vara M24x1,5 i stället för M30x2. Spåret efter gängan måste också bli djupare.',h:'På Sida 1: första PLAN ska ha X 24. GÄNGA ska ha P 1,5. Sätt sedan spårets X till 22 eller mindre. Blir väggen för tunn minskar du hålet: prova ID 18.',ok:()=>B.A.th[0]?.r==12&&B.A.th[0].p==1.5&&B.A.th[0].g?.x<=22.1&&!B.er.some(e=>e.b==2)},
+ {n:'Rött varvtal',g:'Chucken tål bara 2000 varv/min. Några processer visar rött varvtal. Sänk skärhastigheten tills inget är rött.',h:'Tryck på steget Processer. ROT. är varvtalet och CT.S är skärhastigheten. Sänk CT.S på varje röd rad tills ROT. är 2000 eller lägre. Prova först 180, och 120 för ID-raderna.',s:()=>{P.max=2000},ok:()=>P.max==2000&&B.pr.length==B.std.length&&!B.pr.some(p=>p.red)},
+ {n:'Avsticket krockar',g:'Ämnet sticker ut för lite, så avsticket går för nära backen. Rätta uppspänningen, men låt inte ämnet sticka ut mer än 100 mm.',h:'Tryck på steget Uppspänning. Läs i Kontroll hur stort UTSTICK minst måste vara, och skriv det värdet.',s:()=>{P.ut=80},ok:()=>P.ut<=100},
+ {n:'Programmera sida 2',g:'Sida 2 är tom. Den ska ha diameter 44, 18 mm lång.',h:'Tryck på steget Sida 2. Tryck på PLAN och skriv X 44. Tryck sedan på LÄNGS och skriv Z -18.',s:()=>{P.el2=[]},ok:()=>B.C.r==22&&B.C.z==-18&&P.el2.length==2},
+ {n:'Greppa rätt',g:'Subspindeln greppar på gängan. Ändra så att den håller på Ø50 i stället, utan att krocka med stålet på sida 2.',h:'Tryck på steget Uppspänning. GREPPLÄNGD räknas från sida 1. Ø50 börjar 25 mm in, och greppet behöver minst 8 mm där.',s:()=>{P.grip=15},ok:()=>P.grip>=33},
+ {n:'Ändra NC-raden för utkast',g:'Du får veta att POS ska vara 110 i stället för 100. Ändra den sista NC-raden.',h:'Tryck på steget Processer. Tryck på den sista raden, NC-PROGRAM. Byt 100 mot 110 och rör inget annat.',ok:()=>/^\s*CALL UTKAST POS=110\s*$/.test(P.nc)}];
+const okNow=()=>ex[S.ex].ok()&&!B.er.some(e=>e.f);
+
+// Ritning
+let Sc,mid;const X=z=>480+(z-mid)*Sc,Y=r=>CY-r*Sc;
+const tx=(x,y,s,a='start',m='')=>`<text x="${x}" y="${y}" font-size="${fs}" text-anchor="${a}" ${m}>${s}</text>`,pg=(a,f,x='')=>`<polygon points="${a.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="${f}" ${x}/>`,ln=(a,k,w,m='')=>`<polyline points="${a.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="none" stroke="${k}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${m}/>`;
+const defs=()=>`<defs><linearGradient id="st" gradientUnits="userSpaceOnUse" x1="0" y1="${CY}" x2="0" y2="${Y(-P.od/2)}"><stop offset="0" stop-color="#eef4f4"/><stop offset=".45" stop-color="#aebdc0"/><stop offset="1" stop-color="#4c5f65"/></linearGradient><linearGradient id="ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26383c"/><stop offset=".45" stop-color="#7d9095"/><stop offset="1" stop-color="#1b2a2d"/></linearGradient><pattern id="ha" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#d5dfe0"/><rect width="1.6" height="9" fill="#7f9498"/></pattern><clipPath id="up"><rect x="0" y="0" width="960" height="${CY}"/></clipPath></defs>`;
+const axis=()=>`<line x1="0" x2="960" y1="${CY}" y2="${CY}" stroke="#0e2a2e" stroke-width="1.5" stroke-dasharray="26 6 5 6"/>`;
+function body(a,i0,i1){if(i1<=i0)return'';const u=[],n=[],l=[],h=[];for(let i=i0;i<i1;i++){const x0=X(B.zs[i]-B.G/2),x1=X(B.zs[i]+B.G/2)+.2,on=a.u[i]>a.i[i]+.01,q=on?a.u[i]:a.i[i],b=on?a.l[i]:0,k=on?a.i[i]:0;u.push([x0,Y(q)],[x1,Y(q)]);n.push([x0,Y(a.i[i])],[x1,Y(a.i[i])]);l.push([x0,Y(-b)],[x1,Y(-b)]);h.push([x0,Y(k)],[x1,Y(k)])}
+ const xa=u[0][0],xb=u[u.length-1][0];return pg([[xa,CY],...h,[xb,CY]],'#35565c')+pg([...u,...n.reverse()],'url(#ha)','stroke="#33464b" stroke-width="1"')+pg([[xa,CY],...l,[xb,CY]],'url(#st)')}
+const outline=(k,w,m)=>{const q=[[X(-P.len),CY]];for(let i=B.i0;i<B.i1;i++)q.push([X(B.zs[i]),Y(B.tg.u[i])]);q.push([X(0),CY]);return ln(q,k,w,m)};
+function jaws(z,r,d){const q=a=>a.map(([u,v])=>[X(z+d*u),v]);let s='';for(const k of[1,-1])s+=pg(q([[0,Y(k*r)],[0,Y(k*(r+9))],[8,Y(k*(r+9))],[8,Y(k*(r+18))],[22,Y(k*(r+18))],[22,Y(k*r)]]),'#33474c','stroke="#8fa3a7" stroke-width="2"');
+ const x=[X(z+d*21),X(z+d*260)].sort((a,b)=>a-b);return`<rect x="${x[0]}" y="-20" width="${x[1]-x[0]}" height="600" fill="url(#ch)"/>`+s}
+function tool(p,z,r){const m=p.side==2,q=a=>a.map(([u,v])=>[X(m?-P.len-z-u:z+u),Y(r+v)]),I='stroke="#7a5c00" stroke-width="2" stroke-linejoin="round"',H='stroke="#8fa3a7" stroke-width="1.5"',D='#2d3f43',y='#ffd23f',R=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]],w=P.av,g=P.gw,L=P.od/2+4;
+ if(p.g=='od')return p.kind=='gy'?pg(q(R(2.5,7,22,90)),D,H)+pg(q([[0,0],[12,1],[13,13],[1,12]]),y,I):pg(q(R(2.5,9,20,90)),D,H)+pg(q([[0,0],[9,5.6],[9.6,16.6],[.6,11]]),y,I);
+ if(p.g=='gr')return pg(q([[.2,3],[g-.2,3],[g-.2,18],[20,18],[20,90],[.2,90]]),D,H)+pg(q(R(0,0,g,4)),y,I);
+ if(p.g=='cu')return pg(q([[.2,3],[w-.2,3],[w-.2,L],[20,L],[20,110],[.2,110]]),D,H)+pg(q(R(0,0,w,4)),y,I);
+ if(p.g=='th')return pg(q(R(-1.8,6,17,90)),D,H)+pg(q([[0,0],[1.5,2.6],[1.5,8],[-1.5,8],[-1.5,2.6]]),y,I);
+ const b=P.bor.d/2;if(p.g=='dr')return`<g clip-path="url(#up)">${pg(q([[b/1.66+4,-b],[b/1.66+4,b],[P.bor.dj+12,b],[P.bor.dj+12,b+6],[P.bor.dj+60,b+6],[P.bor.dj+60,-b]]),D,H)+pg(q([[0,0],[b/1.66,b],[b/1.66+5,b],[b/1.66+5,-b]]),y,I)}</g>`;
+ return`<g clip-path="url(#up)">${pg(q(R(1.5,-1.6,90,-1.6-Math.max(5,b*1.1))),D,H)+pg(q([[0,0],[6,-.7],[6.5,-5],[.8,-4.4]]),y,I)}</g>`}
+const dh=(a,b,y,s)=>`<path d="M${X(a)} ${y-7}v14M${X(b)} ${y-7}v14M${X(a)} ${y}H${X(b)}" stroke="#fff" stroke-width="1.5" fill="none"/>`+tx((X(a)+X(b))/2,y+fs*.35,s,'middle');
+const dv=(x,r,s)=>`<path d="M${x-7} ${Y(r)}h14M${x-7} ${Y(-r)}h14M${x} ${Y(r)}V${Y(-r)}" stroke="#fff" stroke-width="1.5" fill="none"/>`+tx(x,CY+fs*.35,s,'middle');
+function drawRit(){const o=P.od/2,tab=st.tab;let s,msg=tab==4?'Ritning av uppspänningen.':'Ritning av färdig detalj.';
+ if(tab==4){const L=B.zj-24,R=P.pm+(P.sub?48:12);CY=175;Sc=Math.min(960/(R-L),128/o);mid=(L+R)/2;const y=CY+o*Sc,k=-P.len-B.pm2;
+  s=defs()+body(B.raw,0,B.N)+outline('#ff5a36',3)+jaws(B.zj,o,-1)+(P.sub?`<g opacity=".88">${jaws(-P.grip,B.rg,1)}</g>`:'')+`<rect x="${X(k-P.av)}" y="${Y(o)}" width="${P.av*Sc}" height="${o*Sc}" fill="#ffd23f"/>`+axis()+dh(B.zj,P.pm,Math.min(y+fs*1.7,425-fs*1.7),`UTSTICK ${fm(P.ut)}`)+(P.sub?dh(-P.grip,0,Math.min(y+fs*3.3,425),`GREPP ${fm(P.grip)}`):'')+tx(X(k-P.av/2),Y(o)-fs*.5,'Avstick','middle')}
+ else{CY=205;Sc=Math.min(690/(P.len+P.pm+B.pm2),150/o);mid=-P.len/2;const x0=X(-P.len-B.pm2),x1=X(P.pm),y=Y(-o);
+  s=defs()+`<rect x="${x0}" y="${Y(o)}" width="${x1-x0}" height="${2*o*Sc}" fill="#ffffff14" stroke="#a9e0e2" stroke-width="1.5" stroke-dasharray="8 6"/>`+body(B.tg,B.i0,B.i1)+axis();
+  const lab=tx(X(-P.len),y+fs*1.4,P.sub?'Sida 2':'','middle')+tx(X(0),y+fs*1.4,'Sida 1','middle');
+  if(tab==0)s+=dh(-P.len,0,Math.min(y+fs*1.5,425),fm(P.len)+' mm')+dv(x0-fs*2.2,o,'Ø'+fm(P.od));else s+=lab;
+  if(tab==2||tab==3){const m=tab==3,K=m?B.C:B.A,L=P[m?'el2':'el1'],M=a=>[X(m?-P.len-a[0]:a[0]),Y(a[1])],sg=m?-1:1;
+   if(!L.length)s+=`<circle cx="${X(m?-P.len:0)}" cy="${CY}" r="${fs*.55}" fill="#ffd23f" stroke="#0e2a2e" stroke-width="2"/>`+tx(X(m?-P.len:0)+sg*fs,CY-fs*.7,'Börja här',m?'end':'start');
+   K.seg.forEach((g,i)=>s+=ln(g.map(M),i==st.sel?'#ffd23f':'#ff5a36',i==st.sel?7:4));
+   let b='';K.seg.forEach((g,i)=>{const e=L[i],a=M(g[0]),z=M(g[g.length-1]),v=e.k=='PLAN';let x=(a[0]+z[0])/2+(v?sg*fs*1.1:0),y=v?(a[1]+z[1])/2:Math.min(a[1],z[1])-fs*1.1;if(e.k=='SPÅR')y=Math.max(...g.map(q=>M(q)[1]))+fs*1.1;if(v&&i==0)y=CY-Math.abs(CY-z[1])*.42;s+=ln(g.map(M),'transparent',26,`data-row="${i}"`);b+=`<g data-row="${i}"><circle cx="${x}" cy="${y}" r="${fs*.72}" fill="${i==st.sel?'#ffd23f':'#fff'}"/><text class="bn" x="${x}" y="${y+fs*.32}" font-size="${fs*.9}" text-anchor="middle">${i+1}</text></g>`});s+=b;
+   const e=L[st.sel];if(e){const q=K.pt[st.sel+1];msg=`Rad ${st.sel+1}, ${e.k}: slutar på X ${fm(q[1]*2)}, Z ${fm(q[0])}.`}}}
+ $('view').innerHTML=s;say(msg)}
+function say(t,x=0){const n=$('now');if(n.textContent!=t)n.textContent=t;n.classList.toggle('stop',!!x)}
+function drawSim(){const L=B.zj-24,R=P.pm+48,T=Math.min(st.t,lim()),c=at(T),halt=B.al&&st.t>=lim(),end=!B.al&&st.t>=B.T,p=c.p,has=k=>B.pr.some(p=>p.key==k);CY=235;Sc=Math.min(960/(R-L),165/(P.od/2));mid=(L+R)/2;
+ const ez=c.k*c.k*(3-2*c.k),E=!p?1:p.key=='grip'?1-ez:p.key=='ut'?ez:p.E,D=!p?0:p.key=='lr'?ez:end&&!P.sub&&has('av')?1:p.D,sp=B.zs.findIndex(z=>z>-P.len-B.pm2-P.av),W=1.1*(R-L)*Sc;
+ let o=defs()+(D<1?`<g transform="translate(${-D*W} 0)">${body(c.a,0,D?sp:B.N)+jaws(B.zj,P.od/2,-1)}</g>`:'')+(D?body(c.a,sp,B.N):'');
+ if(E<1)o+=`<g transform="translate(${E*70*Sc} 0)">${jaws(-P.grip,B.rg,1)}</g>`;
+ if(end&&B.diff>1.5)o+=outline('#ff5a36',3);
+ if(p&&p.kind&&!end&&!(halt&&!p.t))o+=tool(p,c.z,c.r);
+ o+=axis();const yl=Math.min(424,CY+P.od/2*Sc+fs*1.2);if(end&&D)o+=tx(X(-P.len),yl,P.sub?'Sida 2':'','middle')+tx(X(0),yl,'Sida 1','middle');
+ $('view').innerHTML=o;
+ if(halt)say('Stopp: '+B.al.t,1);else if(end)say(B.diff>1.5?'Programmet är slut, men detaljen är inte färdig. Den orange linjen visar ritningen.':'Klart. Detaljen stämmer med ritningen.');else say(`${c.v.i+1}. ${p.n}${p.txt?': '+p.txt:p.side==2?' (sida 2)':''}`);
+ const on=p&&p.t&&!end&&!halt;read(on?sv(c.r*2):'–',on?sv(c.z):'–',on?Math.round(rpm(p,c.r)):'–',end?B.real:c.v?c.v.real:0,B.T?Math.min(T,B.T)/B.T:0);
+ document.querySelectorAll('#panel tr[data-i]').forEach(r=>r.classList.toggle('run',run&&r.dataset.i==c.v?.i))}
+function read(x,z,n,s,t){$('rx').textContent=x;$('rz').textContent=z;$('rn').textContent=n;s=Math.round(s);$('rt').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;$('time').value=t*1000}
+function draw(){if(S.at=='home')return;const r=st.rit&&!run;$('vr').setAttribute('aria-pressed',!!r);$('vk').setAttribute('aria-pressed',!r);if(r){drawRit();read('–','–','–',B.real,0)}else drawSim()}
+function thumb(P){try{const A=build(P.el1,1,P.gw),C=build(P.sub?P.el2:[],2,P.gw),n=150,zs=Array.from({length:n},(_,i)=>-P.len+P.len*(i+.5)/n),t=target(P,A,C,zs),k=Math.min(88/P.len,46/P.od),x=z=>52+(z+P.len/2)*k,q=zs.map((z,i)=>[x(z),30-t.u[i]*k]),w=zs.map((z,i)=>[x(z),30+t.l[i]*k]).reverse();return`<svg viewBox="0 0 104 60" aria-hidden="true">${pg([...q,...w],'#c3d0d2')}</svg>`}catch{return'<svg viewBox="0 0 104 60" aria-hidden="true"></svg>'}}
+
+// Paneler
+const steps=['Ämne','Verktyg','Sida 1','Sida 2','Uppspänning','Processer','NC-program'],vis=()=>steps.map((_,i)=>i).filter(i=>i!=3||P.sub),nr=i=>vis().indexOf(i)+1;
+const LM={od:[10,200],len:[15,200],pm:[.2,5],pm2:[.2,5],av:[2,6],gw:[1,6],ut:[20,450],grip:[3,150],max:[100,6000],x:[1,200],z:[.5,200],p:[.5,6],b:[1,40],d:[0,150],dj:[0,250],cs:[10,1000],f:[.02,1],ap:[.3,6],v:[.1,30]};
+const idf=p=>'i-'+p.replace(/\W/g,'-'),getp=p=>p.split('.').reduce((o,k)=>o?.[k],P),setp=(p,v)=>{const k=p.split('.');let o=P;k.slice(0,-1).forEach(q=>o=o[q]??(o[q]={}));o[k[k.length-1]]=v};
+const inp=(p,v,a,c='')=>`<input class="${c}" id="${idf(p)}" data-p="${p}" inputmode="${/z$/.test(p)?'text':'decimal'}" autocomplete="off" value="${fm(v)}" aria-label="${a}">`,sel=(p,v,o,a)=>`<select id="${idf(p)}" data-s="${p}" aria-label="${a}">${o.map(([k,t])=>`<option value="${k}"${k==v?' selected':''}>${t}</option>`).join('')}</select>`;
+const row=(p,a,t)=>`<div class="f"><label for="${idf(p)}">${a}<small>${t}</small></label>${inp(p,getp(p),a)}</div>`,rows=(p,a,t,o)=>`<div class="f w"><label for="${idf(p)}">${a}<small>${t}</small></label>${sel(p,getp(p),o,a)}</div>`;
+const EL={PLAN:['x'],'LÄNGS':['z'],KONA:['x','z'],'GÄNGA':['z','p'],'SPÅR':['b','x']},FN={x:'X',z:'Z',p:'P',b:'Bredd'},IC={PLAN:'M30 25V6',LÄNGS:'M36 9H8',KONA:'M36 22L8 7',GÄNGA:'M38 12l-3 -5-3 5-3-5-3 5-3-5-3 5-3-5-3 5-3-5-3 5',SPÅR:'M38 8H28V20H16V8H6'},ET={PLAN:'Uppåt till X',LÄNGS:'Inåt till Z',KONA:'Snett till X och Z',GÄNGA:'Gänga till Z',SPÅR:'Spår nedåt'};
+function form(s){const k='el'+s,L=P[k],K=s==1?B.A:B.C;
+ return`<h2>Form, sida ${s}</h2><p>${s==1?'Bygg konturen från centrum och utåt, rad för rad. X är diameter. Z är minus in i detaljen.':'Bygg från den vänstra änden i bilden, från centrum och utåt. Även här är Z minus in i detaljen.'}</p>`
+ +`<ol class="els">${L.map((e,i)=>`<li class="el${i==st.sel?' on':''}" data-row="${i}"><span class="no">${i+1}</span><div class="fl"><strong>${e.k}</strong>${EL[e.k].map(f=>`<label>${FN[f]} ${inp(`${k}.${i}.${f}`,e[f],`${e.k} rad ${i+1} ${FN[f]}`)}</label>`).join('')}${e.k=='GÄNGA'?`<em data-m="${i}"></em>`:''}${hasC(L,i)?`<span class="co"><label>Hörn ${sel(`${k}.${i}.h`,e.h||'',[['','Skarpt'],['F','Fas'],['R','Radie']],`Hörn efter rad ${i+1}`)}</label>${e.h?inp(`${k}.${i}.v`,e.v??1,`Hörnets storlek rad ${i+1}`,'v'):''}</span>`:''}</div><button class="x" data-del="${i}" id="d${i}" aria-label="Ta bort rad ${i+1}, ${e.k}">×</button></li>`).join('')}</ol>`
+ +`<h3>${L.length?(st.sel<L.length-1?`Lägg till efter rad ${st.sel+1}`:'Lägg till nästa rad'):'Lägg till första raden'}</h3><div class="add">${Object.keys(EL).map(n=>`<button id="a-${n}" data-add="${n}"${!L.length&&n!='PLAN'?' disabled':''}><svg viewBox="0 0 44 30" aria-hidden="true"><path d="${IC[n]}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>${n}</button>`).join('')}</div><p style="color:var(--soft);font-size:16px">PLAN går utåt till en ny diameter. LÄNGS går inåt på samma diameter.</p>`
+ +`<h3>Hål</h3>`+(s==1?row('bor.d','BOR, diameter','Borren. 0 betyder inget hål.')+row('bor.dj','BOR, djup','Till borrspetsen.'):'')+row(`id${s}.d`,'ID, diameter','Invändig svarvning. 0 betyder ingen.')+row(`id${s}.dj`,'ID, djup','Hur långt in från planytan.')}
+function picker(){const m=B.std.filter(p=>!B.pr.includes(p)),L=B.pr.length;return`<h3>${L&&st.ps<L-1?`Lägg till efter rad ${st.ps+1}`:'Lägg till process'}</h3>${m.length?'':'<p>Alla processer som formen behöver finns i listan.</p>'}<div class="pick">${m.map(p=>`<button data-ap="${p.key}"><b>${esc(p.n)}</b>${p.side?`Sida ${p.side}. `:''}${desc(p.key)}</button>`).join('')}<button data-ap="nc"><b>NC-PROGRAM</b>En egen rad som du skriver själv.</button></div>`}
+function sheet(){const er={};B.er.forEach(e=>{if(e.f&&e.k)er[e.k]=1});
+ return`<h2>Processplåt</h2>`+(B.pr.length?`<p>Tryck på ett namn för att flytta, ta bort eller se processen.</p><div class="scroll"><table><thead><tr><th></th><th>MACHINING UNIT</th><th>REV</th><th>E</th><th>O1</th><th>ROT.</th><th>CT.S</th><th>FEED</th><th>DJUP</th></tr></thead><tbody>${B.pr.map((p,i)=>{const on=i==st.ps,k=p.key,c=(f,n)=>p[f]?inp(`ov.${k}.${f}`,p[f],`${esc(p.n)} rad ${i+1} ${n}`):'',nc=k=='ut'||k.startsWith('nc');
+  return`<tr data-i="${i}" class="${on?'on':''}${er[k]?' err':''}"><td>${i+1}</td><td><button id="p${i}" data-ps="${i}" aria-expanded="${on}">${esc(p.n)}</button></td><td>${p.kind?p.t?'T '+p.t:'<span class="red">saknas</span>':''}</td><td>${p.kind?p.e:''}</td><td>${p.o||''}</td><td class="rot${p.red?' red':''}">${p.kind?p.rot:''}</td><td>${p.kind?c('cs','CT.S'):''}</td><td>${p.g=='th'?fm(p.f):p.kind?c('f','FEED'):''}</td><td>${p.kind?c('ap','DJUP'):''}</td></tr>`
+  +(on?`<tr class="more on"><td colspan="9"><div><p>${desc(k)}</p>${nc?`<p><input id="nc" data-nc="${k}" autocomplete="off" spellcheck="false" aria-label="NC-rad" placeholder="Skriv NC-raden här" value="${esc(k=='ut'?P.nc:P.txt[k]||'')}"></p>`:''}<div class="bar"><button data-go="${i}">Kör processen</button><button id="mu" data-mv="-1"${i?'':' disabled'}>Flytta upp</button><button id="md" data-mv="1"${i<B.pr.length-1?'':' disabled'}>Flytta ner</button><button data-dp="${k}">Ta bort</button></div></div></td></tr>`:'')}).join('')}</tbody></table></div>`
+  :`<p>Listan är tom. Låt programmet föreslå alla processer från formen, eller bygg listan själv med knapparna längre ner.</p><button class="go" data-fix="all">Föreslå processer</button>`)+picker()}
+function code(){const n=v=>String(+v.toFixed(2)),t2=v=>String(v).padStart(2,'0');let o=['(BARA FÖR ÖVNING)','G50 S'+P.max],s2=0;B.pr.forEach((p,i)=>{if(p.side==2&&!s2){s2=1;o.push('','(SUBSPINDEL, Z RÄKNAS FRÅN SIDA 2)')}o.push('',`(${i+1} ${p.n.replace(' <','')})`);if(p.key=='ut')return o.push(P.nc);if(p.key.startsWith('nc'))return o.push(P.txt[p.key]||'(TOM RAD)');if(!p.kind)return o.push('('+p.txt.toUpperCase().replace('.','')+')');
+  o.push(`T${t2(p.o)}${t2(p.t)}${t2(p.o)}`,p.fix?`G97 S${Math.min(P.max,p.rot)}`:`G96 S${p.cs}`);let g='',f=0;p.mv.forEach(v=>{const c=`X${n(v.b[1]*2)} Z${n(v.b[0])}`;if(v.th)o.push(`G33 ${c} F${n(v.th.p)}`),g='';else{const h=v.f?'G01':'G00';o.push((h==g?'':h+' ')+c+(v.f&&!f?` F${p.f}`:''));if(v.f)f=1;g=h}})});return o.join('\n')}
+function put(el,h,force){if(!force&&el._h===h)return;const a=document.activeElement,id=el.contains(a)&&a.id;el.innerHTML=h;el._h=h;if(id)$(id)?.focus({preventScroll:true})}
+function panel(){const i=st.tab,v=vis(),nx=v[v.indexOf(i)+1];
+ put($('panel'),(i==0?`<h2>Ämne</h2><p>Stången du börjar med, och hur lång detaljen ska bli.</p>${own()?`<div class="f w"><label for="pn">Programnamn</label><input id="pn" data-name maxlength="40" autocomplete="off" value="${esc(prog()?.name||'')}"></div>`:''}`+rows('mat','Material','Ändrar förslagen på skärhastighet.',Object.keys(MF).map(m=>[m,m]))+rows('sub','Subspindel','Behövs när båda sidor ska svarvas.',[[1,'Ja, svarva två sidor'],[0,'Nej, bara kapa av']])+row('od','YD, ytterdiameter','Stångens diameter i mm.')+row('len','Färdig längd',P.sub?'Från sida 1 till sida 2.':'Från sida 1 till avsticket.')+row('pm','Planmån sida 1','Så mycket som planas bort först.')+(P.sub?row('pm2','Planmån sida 2','Lämnas kvar vid avsticket.'):'')
+ :i==1?`<h2>Verktyg</h2><p>Revolverns tolv platser. En vanlig uppsättning är redan inlagd. Varje process tar det första stålet av rätt sort.</p><div class="tools">${P.tools.map((t,k)=>`<label>T ${k+1}${sel('tools.'+k,t,Object.entries(TK),'Plats T '+(k+1))}</label>`).join('')}</div>`+row('gw','Spårstålets bredd','I mm.')+row('av','Avsticksstålets bredd','I mm.')
+ :i==2?form(1):i==3?form(2):i==4?`<h2>Uppspänning</h2><p>Hur ämnet sitter${P.sub?' och var subspindeln tar tag':''}. Bilden visar måtten.</p>`+row('ut','UTSTICK','Från huvudspindelns back till ämnets ände.')+(P.sub?row('grip','GREPPLÄNGD','Hur långt in på sida 1 subspindelns backar når.'):'')+row('max','Max varvtal','Vad chucken och detaljen tål.')+(own()?'<p style="margin-top:16px"><button data-fix="setup">Räkna ut åt mig</button></p>':'')
+ :i==5?sheet():`<h2>NC-program</h2><p>Så här kan resultatet se ut, förenklat. Det riktiga programmet från IGF ser annorlunda ut och använder fler koder.</p><pre tabindex="0">${esc(code())}</pre>`)
+ +`<div class="bar next">${i==5?'<button class="go" data-run>Kör hela programmet</button>':''}${nx!=null?`<button class="${i==5?'':'go'}" data-next="${nx}">Vidare till ${steps[nx]}</button>`:'<button class="go" data-run>Kör hela programmet</button>'}</div>`,1);live()}
+function live(){document.querySelectorAll('#panel [data-m]').forEach(e=>{const K=st.tab==2?B.A:B.C,g=K.th.find(g=>g.i==e.dataset.m);e.textContent=g?`M${fm(g.r*2)}×${fm(g.p)}`:''});
+ if(st.tab==5)document.querySelectorAll('#panel tr[data-i]').forEach((r,i)=>{const p=B.pr[i];if(p&&p.kind){const c=r.querySelector('.rot');c.textContent=p.rot;c.classList.toggle('red',p.red)}})}
+function info(){const e=B.er;put($('nav'),vis().map((k,n)=>{const f=e.some(m=>m.f&&m.b==k);return`<button id="n${k}" data-t="${k}" ${k==st.tab?'aria-current="step"':''}><small>${n+1}</small>${steps[k]}${f?'<i>Fel</i>':''}</button>`}).join(''));
+ put($('msgs'),(bad?`<p class="red">${esc(bad)}</p>`:'')+(e.length?`<ul>${e.map(m=>`<li><button data-b="${m.b}" class="${m.f?'fel':''}"><b>${m.f?'Fel: ':m.todo?'Kvar: ':'Tänk på: '}</b>${esc(m.t)}</button>${m.fix?`<button data-fix="${m.fix.a}">${m.fix.t}</button>`:''}</li>`).join('')}</ul>`:bad?'':'<p>Inga fel hittade.</p>'));
+ const x=S.at=='ex';if(x){if(okNow()&&!S.done.includes(S.ex))S.done.push(S.ex);const d=S.done.includes(S.ex);$('goal').textContent=ex[S.ex].g;$('done').textContent=d?'Rätt! Övningen är klar.':'';$('nextex').textContent=S.ex<ex.length-1?'Nästa övning':'Gör ett eget program';$('nextex').className=d?'go':''}
+ $('task').hidden=$('reset').hidden=!x;$('undo').disabled=!hist.length;$('redo').disabled=!fut.length;$('play').textContent=run?'Pausa':'Spela';$('name').textContent=x?`Övning ${S.ex+1}: ${ex[S.ex].n}`:prog()?.name||'Namnlöst program'}
+function home(){$('home').hidden=S.at!='home';$('ed').hidden=S.at=='home';if(S.at!='home')return;
+ $('progs').innerHTML=S.progs.length?S.progs.slice().sort((a,b)=>b.ts-a.ts).map(p=>`<li class="prog"><button class="open" data-o="${p.id}">${thumb(p.P)}<span><b>${esc(p.name||'Namnlöst program')}</b><small>Ø${fm(p.P.od)} × ${fm(p.P.len)} mm, ${esc(String(p.P.mat).toLowerCase())}</small></span></button><div class="bar"><button data-c="${p.id}" aria-label="Kopiera ${esc(p.name)}">Kopiera</button><button data-d="${p.id}" aria-label="Ta bort ${esc(p.name)}">Ta bort</button></div></li>`).join(''):'<li class="prog">Du har inga program än. Tryck på Nytt tomt program.</li>';
+ $('exs').innerHTML=ex.map((x,i)=>`<li><button class="exb" data-e="${i}"><span>${i+1}</span><span>${x.n}</span><small>${S.done.includes(i)?'Klar':''}</small></button></li>`).join('');
+ $('gone').hidden=!gone;$('gone').innerHTML=gone?`${esc(gone.name)} är borttaget. <button id="ungone">Ångra</button>`:''}
+const KEY='igf-ovning-2',save=()=>{if(own()){const p=prog();if(p)p.P=P}else if(S.at=='ex')S.P=P;S.st=st;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+function fresh(pan=true){make();if(pan)panel();else live();info();draw();save()}
+function commit(){const n=JSON.stringify(P);if(n!=prev){hist.push(prev);if(hist.length>80)hist.shift();fut=[];prev=n;if(own()&&prog())prog().ts=Date.now();$('undo').disabled=false;$('redo').disabled=true}}
+function edit(){run=false;st.t=1e9;st.seen=0;bad=''}
+function show(top=1){P=S.at=='ex'?S.P:own()?prog().P:P;prev=JSON.stringify(P);hist=[];fut=[];run=false;bad='';home();if(S.at!='home')fresh();else save();if(top)scrollTo(0,0)}
+const reset=o=>st={tab:0,sel:0,ps:0,t:1e9,rit:1,seen:0,...o};
+function openEx(i){S.at='ex';S.ex=i;P=base();ex[i].s?.();S.P=P;reset({rit:0,t:i?1e9:0});$('hint').hidden=true;$('tip').textContent='Visa tips';show()}
+function openOwn(id){S.at='own';S.id=id;reset();show()}
+function create(p,name){let n=1;while(S.progs.some(q=>q.name=='Mitt program '+n))n++;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);S.progs.push({id,name:name||'Mitt program '+n,P:p,ts:Date.now()});return id}
+function go(i,sc=1){st.tab=i;st.sel=i==2||i==3?Math.max(0,P[i==2?'el1':'el2'].length-1):0;st.ps=i==5&&own()?Math.max(0,B.pr.length-1):0;run=false;st.t=1e9;st.rit=i<5;panel();info();draw();save();if(sc&&innerWidth<=900)$('side').scrollIntoView();else if(sc&&$('side').getBoundingClientRect().top<0)$('side').scrollIntoView()}
+const arr=()=>{if(P.seq=='auto')P.seq=B.std.map(p=>p.key);return P.seq};
+function fix(a){if(a=='all')P.seq=B.std.map(p=>p.key);
+ else if(a=='miss'){const s=arr(),o=B.std.map(p=>p.key);o.filter(k=>!s.includes(k)).forEach(k=>{const j=s.findIndex(q=>o.indexOf(q)>o.indexOf(k));s.splice(j<0?s.length:j,0,k)})}
+ else{P.ut=Math.ceil(P.pm+P.len+B.pm2+P.av+7);if(P.sub){let b=null;for(let g=5;g<=P.len+B.C.z-2;g++){const c=contact(g);if(!c.th&&(!b||c.con>b.c+.5)&&(!b||b.c<20))b={g,c:c.con}}if(b)P.grip=b.g}}
+ edit();commit();st.ps=0;if(a=='setup'){st.tab=4;st.rit=1}else{st.tab=5;st.rit=0}fresh()}
+
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.t,innerWidth<=900)};
+$('msgs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fix)fix(b.dataset.fix);else go(+b.dataset.b)};
+$('view').onclick=e=>{const r=e.target.closest('[data-row]');if(r){st.sel=+r.dataset.row;panel();draw();const i=document.querySelector(`#panel [data-row="${st.sel}"] input`);i?.focus({preventScroll:innerWidth>900});i?.select()}};
+$('panel').addEventListener('input',e=>{const i=e.target,d=i.dataset;if('name'in d){prog().name=i.value;$('name').textContent=i.value||'Namnlöst program';save();return}
+ if(d.nc){if(d.nc=='ut')P.nc=i.value;else P.txt[d.nc]=i.value;fresh(false);return}if(!d.p)return;
+ const f=d.p.split('.').pop(),s=i.value.trim().replace(',','.').replace('−','-');let v=s===''?NaN:Number(s);const[a,b]=LM[f];if(f=='z')v=-Math.abs(v);const no=!isFinite(v)||Math.abs(v)<a||Math.abs(v)>b||(f!='z'&&v<0);i.setAttribute('aria-invalid',no);if(no){bad=`${i.getAttribute('aria-label')}: skriv ett tal mellan ${f=='z'?'−'+fm(b):fm(a)} och ${f=='z'?'−'+fm(a):fm(b)}.`;info();return}
+ setp(d.p,v);const rit=st.rit;edit();st.rit=rit;fresh(false)});
+$('panel').addEventListener('change',e=>{const i=e.target,d=i.dataset;if(d.s){let v=i.value;if(d.s=='sub')v=+v;setp(d.s,v);if(d.s.endsWith('.h')&&v){const q=d.s.replace(/h$/,'v');if(!getp(q))setp(q,1)}edit();commit();fresh();return}
+ if(d.p){const o=getp(d.p)??B.pr.find(p=>d.p.startsWith(`ov.${p.key}.`))?.[d.p.split('.').pop()];if(o!==undefined)i.value=fm(o);i.removeAttribute('aria-invalid');if(bad){bad='';info()}}commit()});
+$('panel').addEventListener('focusin',e=>{const r=e.target.closest('[data-row]');if(r&&st.sel!=+r.dataset.row&&!e.target.closest('[data-del]')){st.sel=+r.dataset.row;document.querySelectorAll('.el').forEach((x,i)=>x.classList.toggle('on',i==st.sel));const h=$('panel').querySelector('h3'),n=P['el'+(st.tab-1)].length;h.textContent=st.sel<n-1?`Lägg till efter rad ${st.sel+1}`:'Lägg till nästa rad';st.rit=1;draw()}});
+$('panel').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('input')){const a=[...$('panel').querySelectorAll('input')],n=a[a.indexOf(e.target)+1];if(n){n.focus();n.select()}else e.target.blur()}});
+const PT={10:1.5,12:1.75,16:2,20:2.5,24:3,30:3.5};
+$('panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.next)return go(+d.next);if('run'in d){st.t=0;stop=1e9;return start(1)}if(d.fix)return fix(d.fix);
+ if(d.go){const p=B.pr[d.go];st.t=p.t0;stop=p.t1-.001;return start(1)}
+ if(d.ps){st.ps=+d.ps;panel();return}
+ if(d.ap){const s=arr(),cur=B.pr[st.ps]?.key;let k=d.ap;if(k=='nc'){let n=1;while(s.includes('nc'+n))n++;k='nc'+n;P.txt[k]=''}s.splice(cur?s.indexOf(cur)+1:s.length,0,k);edit();commit();make();st.ps=B.pr.findIndex(p=>p.key==k);st.rit=0;fresh();if(d.ap=='nc')$('nc')?.focus();else $('p'+st.ps)?.focus({preventScroll:true});return}
+ if(d.dp){const s=arr();s.splice(s.indexOf(d.dp),1);st.ps=Math.max(0,st.ps-1);edit();commit();fresh();return}
+ if(d.mv){const s=arr(),j=st.ps+ +d.mv,x=s.indexOf(B.pr[st.ps].key),y=s.indexOf(B.pr[j].key);[s[x],s[y]]=[s[y],s[x]];st.ps=j;edit();commit();fresh();return}
+ const L=P['el'+(st.tab-1)];
+ if(d.del){L.splice(+d.del,1);st.sel=Math.max(0,Math.min(st.sel,L.length-1))}
+ else if(d.add){const K=build(L.slice(0,st.sel+1),1,P.gw),r=K.r*2,z=K.z,n=d.add,x=Math.min(P.od,r+10);L.splice(L.length?st.sel+1:0,0,n=='PLAN'?{k:n,x:r?x:Math.round(P.od/2),h:'F',v:1}:n=='LÄNGS'?{k:n,z:z-10}:n=='KONA'?{k:n,x,z:z-10}:n=='GÄNGA'?{k:n,z:z-15,p:PT[r]||1.5}:{k:n,b:Math.max(4,P.gw),x:Math.max(2,r-4)});st.sel=Math.min(st.sel+(L.length>1?1:0),L.length-1)}
+ else return;edit();st.rit=1;commit();fresh();if(d.add){const i=document.querySelector(`#panel [data-row="${st.sel}"] input`);i?.focus();i?.select()}};
+function start(sc){st.rit=0;if(B.al&&B.al.i<0){st.t=1e9;run=false;info();draw();return}run=true;last=performance.now();if(sc&&innerWidth<=900)$('stage').parentElement.parentElement.scrollIntoView();info();requestAnimationFrame(tick)}
+function tick(n){if(!run)return;const L=lim();st.t=Math.min(st.t+Math.min(.1,(n-last)/1000)*fast,L,stop);last=n;const e=st.t>=L;if(e||st.t>=stop){run=false;if(e){st.t=1e9;if(!B.al)st.seen=1}stop=1e9;draw();info();save()}else{draw();requestAnimationFrame(tick)}}
+$('play').onclick=()=>{if(run){run=false;info();draw();save();return}stop=1e9;if(st.rit||st.t>=lim())st.t=0;start()};
+$('one').onclick=()=>{if(st.rit||st.t>=lim())st.t=0;const p=B.pr.find(p=>p.t1>st.t+.01);if(!p)return start();stop=p==B.pr[B.pr.length-1]?1e9:p.t1;if(!run)start()};
+const spd=k=>[['sp1',.4],['sp2',1],['sp3',3]].forEach(([i,v])=>{$(i).setAttribute('aria-pressed',i==k);if(i==k)fast=v});['sp1','sp2','sp3'].forEach(i=>$(i).onclick=()=>spd(i));spd('sp2');
+$('vr').onclick=()=>{run=false;st.rit=1;info();draw()};$('vk').onclick=()=>{st.rit=0;draw()};
+$('time').oninput=e=>{run=false;st.rit=0;const v=+e.target.value;st.t=v>=1000?1e9:v/1000*B.T;info();draw()};
+const hop=(a,b)=>{commit();const h=a.pop();if(h){b.push(JSON.stringify(P));P=JSON.parse(h);prev=h;edit();const n=P[st.tab==3?'el2':'el1'].length;st.sel=Math.max(0,Math.min(st.sel,n-1));if(!P.sub&&st.tab==3)st.tab=2;fresh()}};
+$('undo').onclick=()=>hop(hist,fut);$('redo').onclick=()=>hop(fut,hist);
+$('reset').onclick=()=>{S.done=S.done.filter(i=>i!=S.ex);const o=JSON.stringify(P),h=hist;openEx(S.ex);if(o!=prev){hist=[...h,o];info()}};
+$('nextex').onclick=()=>S.ex<ex.length-1?openEx(S.ex+1):openOwn(create(blank()));
+$('tip').onclick=()=>{const h=$('hint');h.hidden=!h.hidden;h.textContent='Tips: '+ex[S.ex].h;$('tip').textContent=h.hidden?'Visa tips':'Dölj tips'};
+$('back').onclick=()=>{commit();save();S.at='home';show()};
+$('new').onclick=()=>{gone=null;openOwn(create(blank()))};$('newex').onclick=()=>{gone=null;openOwn(create(base()))};
+$('exs').onclick=e=>{const b=e.target.closest('button');if(b)openEx(+b.dataset.e)};
+$('progs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.o){gone=null;return openOwn(d.o)}const p=S.progs.find(p=>p.id==(d.c||d.d));if(d.c)create(cl(p.P),(p.name+' kopia').slice(0,40));else{gone=p;S.progs=S.progs.filter(q=>q!=p)}home();save()};
+$('gone').onclick=e=>{if(e.target.id=='ungone'){S.progs.push(gone);gone=null;home();save()}};
+// Program från den första versionen
+function old(){try{const d=JSON.parse(localStorage.getItem('igf-ovning-1'));if(!d)return;S.done=(d.st.done||[]).filter(i=>i<ex.length);const q=d.st.ex==8?d.P:d.st.egen;if(q){const p={...blank(),...q,seq:'auto'};for(const k of['el1','el2'])p[k].forEach((e,i)=>{const n=p[k][i+1];if(e.k=='PLAN'&&n&&(n.k=='LÄNGS'||n.k=='GÄNGA')&&q.fas){e.h='F';e.v=q.fas}});delete p.fas;create(p,'Min detalj')}}catch{}}
+function boot(d){try{d=d?.v==2?d:JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(d?.v==2){S={...S,...d};S.progs=S.progs.map(p=>({...p,P:{...blank(),...p.P}}));if(S.P)S.P={...blank(),...S.P};if(d.st){st={...st,...d.st};if(st.t==null)st.t=1e9}if(own()&&!prog()||S.at=='ex'&&!(ex[S.ex]&&S.P))S.at='home'}else old();
+ show(0)}
+const hot=window.claude?.hot;hot?.snapshot(()=>{save();return S});
+new ResizeObserver(()=>{const w=$('view').clientWidth;if(w){fs=Math.max(15,15*960/w);if(B)draw()}}).observe($('stage'));
+let up=0;const begin=d=>{if(!up){up=1;boot(d)}};hot?.ready?hot.ready(begin):begin(hot?.data);
+// App: bara när sidan ligger på en egen adress
+if(/\.github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)&&location.protocol!='file:'){for(const[r,h]of[['manifest','manifest.webmanifest'],['icon','icon-192.png'],['apple-touch-icon','icon-192.png']]){const l=document.createElement('link');l.rel=r;l.href=h;document.head.append(l)}
+ navigator.serviceWorker?.register('sw.js').catch(()=>{});let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('install').hidden=false});$('install').onclick=async()=>{if(ask){ask.prompt();await ask.userChoice;ask=null;$('install').hidden=true}};addEventListener('appinstalled',()=>$('install').hidden=true)}
+}
+</script></body></html>
