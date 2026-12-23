@@ -536,7 +536,7 @@ const SK={proc:[['FORM','form',1],['VERKTYG','tool',1],['ÄNDRA\nLISTAN','edit',
  tool:[['GROV\nUTV','=gy'],['FIN\nUTV','=fy'],['GÄNG-\nSTÅL','=gn'],['SPÅR-\nSTÅL','=sp'],['BORR','=bo'],['SVARV-\nBOM','=id'],['AVSTICK','=av'],['KLAR','proc']],
  blank:[['STÅL','mStål'],['ROST-\nFRITT','mRostfritt'],['ALUMI-\nNIUM','mAluminium'],['SUB\nJA/NEJ','sub'],0,['RÄKNA\nUT','calc'],0,['KLAR','proc']],
  test:[['PROCESS\nPLÅT','proc'],['CYKEL\nSTART','start'],['SLIDE\nHOLD','hold'],['RESET','reset'],0,['ENKEL\nBLOCK','sb'],['SNABBT','fast'],['BYT\nBILD','winv']],
- nc:[['PROCESS\nPLÅT','proc'],0,0,['TEST','test',1],0,0,0,['KLAR','proc']],man:[['PROCESS\nPLÅT','proc'],0,0,['TEST','test',1],0,0,0,0],dlg:[0,0,0,0,0,0,['OK','ok'],['UT','esc']]};
+ nc:[['PROCESS\nPLÅT','proc'],0,0,['TEST','test',1],0,0,0,['KLAR','proc']],man:[['PROCESS\nPLÅT','proc'],0,0,['TEST','test',1],0,0,0,0],dlg:[['SÖK','no',1],['BYT UT','no',1],0,0,0,0,['OK','ok'],['UT','esc']]};
 const soft=()=>{const k=(M.scr=='proc'&&M.menu=='edit'?SK.edit:SK[M.scr]).slice();if(M.scr=='form')k[6]=P.sub?['SIDA '+(3-M.side),'side']:0;return k};
 const TT={form:['Form','Detaljens mått, moment för moment. X är diameter och Z är minus in i detaljen.'],tool:['Verktyg','Revolverns tolv platser. Välj plats med pilarna och verktyg med F1 till F7. BS tömmer platsen.'],proc:['Processplåt','Alla processer i ordning. Vita rutor går att ändra.'],edit:['Ändra listan','Lägg till, ta bort eller flytta processer.'],add:['Lägg till','Välj process med pilarna och tryck OK. Den hamnar efter raden du stod på.'],blank:['Ämne','Stången du börjar med och hur den sitter.'],nc:['Skapa program','Så kan NC-programmet se ut, förenklat.'],test:['Test','Här kör du programmet. Den gröna knappen startar.']};
 function goP(s){const e=s=='edit';if(M.scr=='proc'&&s!='proc'&&!e)M.prow=M.row;M.menu=e?'edit':'';M.scr=e?'proc':s;M.col=0;M.buf='';M.top=0;M.msg='';M.row=M.scr=='proc'?Math.max(0,Math.min(M.prow,B.pr.length-1)):s=='form'?Math.max(0,P['el'+M.side].length-1):0;if(s=='test')M.mode='auto';tell(...(TT[s]||['','']))}
@@ -598,6 +598,7 @@ function act(a){const s=()=>arr(),key=B.pr[M.row]?.key;
  else if(a=='esc'){M.scr='proc';M.msg='';tell('Ut','Stänger rutan utan att spara.')}
  else if(a=='ok'){if(M.scr=='dlg'){if(M.nc=='ut')P.nc=M.tmp;else P.txt[M.nc]=M.tmp;M.scr='proc';M.msg='NC-RADEN ÄR SPARAD';tell('OK','Raden är sparad i processplåten.');change()}
   else{const l=s(),cur=B.pr[M.prow]?.key;let k=rows().r[M.row].k;if(k=='nc'){let n=1;while(l.includes('nc'+n))n++;k='nc'+n;P.txt[k]=''}l.splice(cur?l.indexOf(cur)+1:l.length,0,k);change();M.prow=B.pr.findIndex(p=>p.key==k);goP('edit');tell('OK','Processen ligger på rad '+(M.row+1)+'.')}}
+ else if(a=='no')tell('Sök och byt ut','Knapparna finns i NC-rutan på maskinen, men de gör inget i övningen.');
  else if(a=='fast'){M.fast=!M.fast;M.msg=M.fast?'SNABB VISNING PÅ':'SNABB VISNING AV';tell('Snabbt','Visar körningen fyra gånger snabbare.')}
  else if(a=='winv')view(wide&&M.view=='lucka'?'allt':'lucka');
  else press(a)}
