@@ -2,6 +2,8 @@
 
 Ett övningsprogram på svenska för att programmera en CNC-svarv med subspindel. Du bygger ett program från grunden i sju steg och ser en ritad svarv köra det. Körningen stannar vid fel, till exempel om avsticket går före subspindelns grepp.
 
+Du kan också styra samma program från en ritad maskinpanel som liknar OSP-P300L. Menytexterna är till stor del gissade och knapparnas förklaringar är inte kontrollerade mot tillverkarens manual.
+
 **Öppna appen:** https://snuffish.github.io/igf-ovning/
 
 Bara för övning. NC-programmet är förenklat och får inte köras i en maskin. Skärdata är exempelvärden. Projektet är fristående och inte gjort av Okuma.

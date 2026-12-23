@@ -2,9 +2,9 @@
 <html lang="sv"><head><meta charset="utf-8">
 <title>Öva IGF med subspindel</title>
 <meta name="description" content="Öva på att programmera en CNC-svarv med subspindel, från tomt program till färdig detalj.">
-<meta name="claude:search" content="Övningsprogram på svenska för IGF-programmering av CNC-svarv med subspindel. Man skapar egna program från grunden i sju steg: ämne, verktyg, form på två sidor, uppspänning, processlista och NC-program. En ritad svarv kör jobbet och stannar vid fel. Har åtta guidade övningar med tips. Kallas även svarvsimulator, CNC-simulator eller IGF-träning.">
+<meta name="claude:search" content="Övningsprogram på svenska för IGF-programmering av CNC-svarv med subspindel. Man skapar egna program från grunden i sju steg: ämne, verktyg, form på två sidor, uppspänning, processlista och NC-program. En ritad svarv kör jobbet och stannar vid fel. Programmet kan också styras från en ritad maskinpanel som liknar OSP-P300L. Har åtta guidade övningar med tips. Kallas även svarvsimulator, CNC-simulator eller IGF-träning.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=M+PLUS+1+Code:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#071a1d);--ink:light-dark(#0f272b,#e9f3f3);--soft:light-dark(#4a6266,#a3bcbe);--line:light-dark(#c9d6d7,#24444a);--pick:light-dark(#ffe58a,#5a4a08);--main:light-dark(#0e4a52,#8fd3d6);--on:light-dark(#fff,#062024);--scene:light-dark(#0e4a52,#0b3940);--red:light-dark(#c22a08,#ff8a6b);--pad:max(2.5vw,16px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -69,23 +69,25 @@ pre{margin:0;max-height:480px;overflow:auto;font:15px/1.5 ui-monospace,Menlo,Con
 .next{margin-top:26px;justify-content:flex-end}
 footer{padding:16px var(--pad) 28px;color:var(--soft);font-size:15px;border-top:1px solid var(--line)}footer p{margin:0 0 6px;max-width:95ch}
 #home+footer{max-width:none}
+#way [aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main)}#pn:fullscreen{overflow:auto;background:var(--bg)}
 [hidden]{display:none!important}
 @media(max-width:900px){.two,main{grid-template-columns:minmax(0,1fr)}.left{display:contents}#stage{position:sticky;top:0;z-index:5}#stage{order:1}#ctl{order:2}#side{order:3;scroll-margin-top:47vw}#chk{order:4;border-top:1px solid var(--line)}}
 @media(max-width:480px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{font-size:15px;padding:6px 7px}nav small{display:inline;margin-right:5px}nav i{top:-7px;right:4px;background:var(--bg);padding:0 3px;line-height:1.2}nav [aria-current] i{color:var(--red)}.tools{grid-template-columns:minmax(0,1fr)}.add{grid-template-columns:repeat(3,minmax(0,1fr))}.fl strong{flex-basis:100%}#ctl .seg button{padding:8px 10px}#ctl .top{flex-wrap:wrap;gap:6px}#now{flex-basis:100%;min-height:calc(2.7em + 4px)}}
 </style></head><body>
 <section id="home"><h1>Öva IGF med subspindel</h1><p>Programmera en detalj från tomt ämne till färdigt jobb. Den ritade svarven kör programmet och stannar om något är fel.</p>
 <div class="bar"><button id="install" hidden>Installera som app</button></div>
-<div class="two"><section><h2>Mina program</h2><div class="bar" style="margin-top:14px"><button class="go big" id="new">Nytt tomt program</button><button id="newex">Börja med exempeldetaljen</button></div><p id="gone" role="status" hidden></p><ul class="list" id="progs"></ul></section>
+<div class="two"><section><h2>Mina program</h2><div class="bar" style="margin-top:14px"><button class="go big" id="new">Nytt tomt program</button><button id="newpn">Nytt program på maskinpanelen</button><button id="newex">Börja med exempeldetaljen</button></div><p id="gone" role="status" hidden></p><ul class="list" id="progs"></ul></section>
 <section><h2>Övningar</h2><p>Korta uppgifter som rättas direkt. En bra början om du är ny.</p><ul class="list" id="exs" style="margin-top:8px"></ul></section></div></section>
-<section id="ed" hidden><header><button id="back">Till start</button><h1 id="name"></h1><div class="bar"><button id="undo">Ångra</button><button id="redo">Gör om</button><button id="reset">Börja om övningen</button></div></header>
+<section id="ed" hidden><header><button id="back">Till start</button><h1 id="name"></h1><div class="seg" id="way" role="group" aria-label="Arbetssätt"><button id="w1">Vanlig vy</button><button id="w2">Maskinpanel</button></div><div class="bar"><button id="undo">Ångra</button><button id="redo">Gör om</button><button id="reset">Börja om övningen</button></div></header>
 <div id="task"><p id="goal"></p><p id="hint" hidden></p><div class="bar"><button id="tip">Visa tips</button><button id="nextex">Nästa övning</button><strong id="done" role="status"></strong></div></div>
+<section id="pn" aria-label="Maskinpanel" hidden></section>
 <main><div class="left"><div id="stage"><svg id="view" viewBox="0 0 960 430" role="img" aria-labelledby="now"></svg></div>
 <div id="ctl"><div class="top"><div id="now" role="status"></div><div class="seg" role="group" aria-label="Bild"><button id="vr">Ritning</button><button id="vk">Körning</button></div></div><div class="read"><div><span>X (diameter)</span><b id="rx"></b></div><div><span>Z</span><b id="rz"></b></div><div><span>Varv/min</span><b id="rn"></b></div><div><span>Körtid, cirka</span><b id="rt"></b></div></div>
 <input type="range" id="time" min="0" max="1000" value="1000" aria-label="Spola i körningen">
 <div class="bar"><div class="bar"><button class="go" id="play">Spela</button><button id="one">Nästa process</button></div><div class="seg" role="group" aria-label="Hastighet"><button id="sp1">Långsamt</button><button id="sp2">Normalt</button><button id="sp3">Snabbt</button></div></div></div>
 <div id="chk"><h2>Kontroll</h2><div id="msgs" aria-live="polite"></div><p class="note">Gränserna i Kontroll är påhittade för övning. De visar inte om jobbet är säkert i maskinen.</p></div></div>
 <div id="side"><nav id="nav" aria-label="Steg"></nav><div id="panel"></div></div></main></section>
-<footer><p><b>Bara för övning.</b> NC-programmet är förenklat och får inte köras i maskinen. Skärdata är exempelvärden.</p><p>Fristående övningsprogram, inte gjort av Okuma. Processnamnen liknar dem på en svensk P300L-skärm, men knappar och ordning är förenklade. NC-raden för utkast är påhittad. Er maskin har en egen.</p><p>Dina program sparas i den här webbläsaren på den här datorn. De försvinner om du rensar webbläsarens data.</p></footer>
+<footer><p><b>Bara för övning.</b> NC-programmet är förenklat och får inte köras i maskinen. Skärdata är exempelvärden.</p><p>Fristående övningsprogram, inte gjort av Okuma. Processnamnen liknar dem på en svensk P300L-skärm, men knappar och ordning är förenklade. NC-raden för utkast är påhittad. Er maskin har en egen.</p><p>Maskinpanelen är ritad efter foton. Menytexterna ovanför F1 till F8 är till stor del gissade, och förklaringarna av knapparna är inte kontrollerade mot Okumas manual. Kolla manualen eller fråga en kollega innan du använder en knapp på jobbet som du bara har lärt dig här.</p><p>Dina program sparas i den här webbläsaren på den här datorn. De försvinner om du rensar webbläsarens data.</p></footer>
 <script>
 {
 const $=i=>document.getElementById(i),cl=o=>JSON.parse(JSON.stringify(o)),sv=(n,d=1)=>n.toFixed(d).replace('.',',').replace('-','−'),fm=n=>String(+(+n).toFixed(3)).replace('.',','),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),mod=(a,n)=>((a%n)+n)%n;
@@ -232,6 +234,7 @@ function drawRit(){const o=P.od/2,tab=st.tab;let s,msg=tab==4?'Ritning av uppsp�
    const e=L[st.sel];if(e){const q=K.pt[st.sel+1];msg=`Rad ${st.sel+1}, ${e.k}: slutar på X ${fm(q[1]*2)}, Z ${fm(q[0])}.`}}}
  $('view').innerHTML=s;say(msg)}
 function say(t,x=0){const n=$('now');if(n.textContent!=t)n.textContent=t;n.classList.toggle('stop',!!x)}
+const endMsg=()=>B.diff>1.5?`Programmet är slut, men detaljen är inte färdig. ${PN.on?"Den blå linjen":"Den orange linjen"} visar ritningen.`:B.std.some(p=>!B.pr.includes(p))?'Programmet är slut, men det saknas processer. Se Kontroll.':'Klart. Detaljen stämmer med ritningen.';
 function drawSim(){const L=B.zj-24,R=P.pm+48,T=Math.min(st.t,lim()),c=at(T),halt=B.al&&st.t>=lim(),end=!B.al&&st.t>=B.T,p=c.p,has=k=>B.pr.some(p=>p.key==k);CY=235;Sc=Math.min(960/(R-L),165/(P.od/2));mid=(L+R)/2;
  const ez=c.k*c.k*(3-2*c.k),E=!p?1:p.key=='grip'?1-ez:p.key=='ut'?ez:p.E,D=!p?0:p.key=='lr'?ez:end&&!P.sub&&has('av')?1:p.D,sp=B.zs.findIndex(z=>z>-P.len-B.pm2-P.av),W=1.1*(R-L)*Sc;
  let o=defs()+(D<1?`<g transform="translate(${-D*W} 0)">${body(c.a,0,D?sp:B.N)+jaws(B.zj,P.od/2,-1)}</g>`:'')+(D?body(c.a,sp,B.N):'');
@@ -240,11 +243,11 @@ function drawSim(){const L=B.zj-24,R=P.pm+48,T=Math.min(st.t,lim()),c=at(T),halt
  if(p&&p.kind&&!end&&!(halt&&!p.t))o+=tool(p,c.z,c.r);
  o+=axis();const yl=Math.min(424,CY+P.od/2*Sc+fs*1.2);if(end&&D)o+=tx(X(-P.len),yl,P.sub?'Sida 2':'','middle')+tx(X(0),yl,'Sida 1','middle');
  $('view').innerHTML=o;
- if(halt)say('Stopp: '+B.al.t,1);else if(end)say(B.diff>1.5?'Programmet är slut, men detaljen är inte färdig. Den orange linjen visar ritningen.':B.std.some(p=>!B.pr.includes(p))?'Programmet är slut, men det saknas processer. Se Kontroll.':'Klart. Detaljen stämmer med ritningen.');else say(`${c.v.i+1}. ${p.n}${p.txt?': '+p.txt:p.side==2?' (sida 2)':''}`);
+ if(halt)say('Stopp: '+B.al.t,1);else if(end)say(endMsg());else say(`${c.v.i+1}. ${p.n}${p.txt?': '+p.txt:p.side==2?' (sida 2)':''}`);
  const on=p&&p.t&&!end&&!halt;read(on?sv(c.r*2):'–',on?sv(c.z):'–',on?Math.round(rpm(p,c.r)):'–',end?B.real:c.v?c.v.real:0,B.T?Math.min(T,B.T)/B.T:0);
  document.querySelectorAll('#panel tr[data-i]').forEach(r=>r.classList.toggle('run',run&&r.dataset.i==c.v?.i))}
 function read(x,z,n,s,t){$('rx').textContent=x;$('rz').textContent=z;$('rn').textContent=n;s=Math.round(s);$('rt').textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;$('time').value=t*1000}
-function draw(){if(S.at=='home')return;const r=st.rit&&!run;$('vr').setAttribute('aria-pressed',!!r);$('vk').setAttribute('aria-pressed',!r);if(r){drawRit();read('–','–','–',B.real,0)}else drawSim()}
+function draw(){if(S.at=='home')return;if(PN.on)return PN.draw();const r=st.rit&&!run;$('vr').setAttribute('aria-pressed',!!r);$('vk').setAttribute('aria-pressed',!r);if(r){drawRit();read('–','–','–',B.real,0)}else drawSim()}
 function thumb(P){try{const A=build(P.el1,1,P.gw),C=build(P.sub?P.el2:[],2,P.gw),n=150,zs=Array.from({length:n},(_,i)=>-P.len+P.len*(i+.5)/n),t=target(P,A,C,zs),k=Math.min(88/P.len,46/P.od),x=z=>52+(z+P.len/2)*k,q=zs.map((z,i)=>[x(z),30-t.u[i]*k]),w=zs.map((z,i)=>[x(z),30+t.l[i]*k]).reverse();return`<svg viewBox="0 0 104 60" aria-hidden="true">${pg([...q,...w],'#c3d0d2')}</svg>`}catch{return'<svg viewBox="0 0 104 60" aria-hidden="true"></svg>'}}
 
 // Paneler
@@ -287,11 +290,15 @@ function home(){$('home').hidden=S.at!='home';$('ed').hidden=S.at=='home';if(S.a
 const KEY='igf-ovning-2',save=()=>{if(own()){const p=prog();if(p)p.P=P}else if(S.at=='ex')S.P=P;S.st=st;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 function fresh(pan=true){make();if(pan)panel();else live();info();draw();save()}
 function commit(){const n=JSON.stringify(P);if(n!=prev){hist.push(prev);if(hist.length>80)hist.shift();fut=[];prev=n;if(own()&&prog())prog().ts=Date.now();$('undo').disabled=false;$('redo').disabled=true}}
-function edit(){run=false;st.t=1e9;st.seen=0;bad=''}
-function show(top=1){P=S.at=='ex'?S.P:own()?prog().P:P;prev=JSON.stringify(P);hist=[];fut=[];run=false;bad='';home();if(S.at!='home')fresh();else save();if(top)scrollTo(0,0)}
+function edit(){run=false;st.t=1e9;st.seen=0;bad='';PN.ran=0}
+function show(top=1){P=S.at=='ex'?S.P:own()?prog().P:P;prev=JSON.stringify(P);hist=[];fut=[];run=false;bad='';home();way();if(S.at!='home')fresh();else save();if(top)scrollTo(0,0)}
 const reset=o=>st={tab:0,sel:0,ps:0,t:1e9,rit:1,seen:0,...o};
 function openEx(i){S.at='ex';S.ex=i;P=base();ex[i].s?.();S.P=P;reset({rit:0,t:i?1e9:0});$('hint').hidden=true;$('tip').textContent='Visa tips';show()}
 function openOwn(id){S.at='own';S.id=id;reset();show()}
+// Vanlig vy eller maskinpanel, sparas för varje program
+function way(){const o=!!(own()&&prog()?.pn);PN.on=o;$('pn').hidden=!o;document.querySelector('main').hidden=o;$('way').hidden=!own();$('w1').setAttribute('aria-pressed',!o);$('w2').setAttribute('aria-pressed',o);if(o){st.tab=5;st.t=1e9;PN.open()}}
+$('w1').onclick=()=>{if(!PN.on)return;const t=PN.tab();commit();run=false;stop=1e9;prog().pn=0;way();go(t,0)};
+$('w2').onclick=()=>{if(PN.on)return;document.activeElement?.blur();commit();run=false;stop=1e9;prog().pn=1;way();fresh()};
 function create(p,name){let n=1;while(S.progs.some(q=>q.name=='Mitt program '+n))n++;const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);S.progs.push({id,name:name||'Mitt program '+n,P:p,ts:Date.now()});return id}
 function go(i,sc=1){st.tab=i;st.sel=i==2||i==3?Math.max(0,P[i==2?'el1':'el2'].length-1):0;st.ps=i==5&&own()?Math.max(0,B.pr.length-1):0;run=false;st.t=1e9;st.rit=i<5;panel();info();draw();save();if(sc&&innerWidth<=900)$('side').scrollIntoView();else if(sc&&$('side').getBoundingClientRect().top<0)$('side').scrollIntoView()}
 const arr=()=>{if(P.seq=='auto')P.seq=B.std.map(p=>p.key);return P.seq};
@@ -312,6 +319,8 @@ $('panel').addEventListener('change',e=>{const i=e.target,d=i.dataset;if(d.s){le
 $('panel').addEventListener('focusin',e=>{const r=e.target.closest('[data-row]');if(r&&st.sel!=+r.dataset.row&&!e.target.closest('[data-del]')){st.sel=+r.dataset.row;document.querySelectorAll('.el').forEach((x,i)=>x.classList.toggle('on',i==st.sel));const h=$('panel').querySelector('h3'),n=P['el'+(st.tab-1)].length;h.textContent=st.sel<n-1?`Lägg till efter rad ${st.sel+1}`:'Lägg till nästa rad';st.rit=1;draw()}});
 $('panel').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('input')){const a=[...$('panel').querySelectorAll('input')],n=a[a.indexOf(e.target)+1];if(n){n.focus();n.select()}else e.target.blur()}});
 const PT={10:1.5,12:1.75,16:2,20:2.5,24:3,30:3.5};
+// Nytt moment med rimliga startvärden, L är momenten före
+function newEl(n,L){const K=build(L,1,P.gw),r=K.r*2,z=K.z,x=Math.min(P.od,r+10);return n=='PLAN'?{k:n,x:r?x:Math.round(P.od/2),h:'F',v:1}:n=='LÄNGS'?{k:n,z:z-10}:n=='KONA'?{k:n,x,z:z-10}:n=='GÄNGA'?{k:n,z:z-15,p:PT[r]||1.5}:{k:n,b:Math.max(4,P.gw),x:Math.max(2,r-4)}}
 $('panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.next)return go(+d.next);if('run'in d){st.t=0;stop=1e9;return start(1)}if(d.fix)return fix(d.fix);
  if(d.go){const p=B.pr[d.go];st.t=p.t0;stop=p.t1-.001;return start(1)}
@@ -321,10 +330,10 @@ $('panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b
  if(d.mv){const s=arr(),j=st.ps+ +d.mv,x=s.indexOf(B.pr[st.ps].key),y=s.indexOf(B.pr[j].key);[s[x],s[y]]=[s[y],s[x]];st.ps=j;edit();commit();fresh();return}
  const L=P['el'+(st.tab-1)];
  if(d.del){L.splice(+d.del,1);st.sel=Math.max(0,Math.min(st.sel,L.length-1))}
- else if(d.add){const K=build(L.slice(0,st.sel+1),1,P.gw),r=K.r*2,z=K.z,n=d.add,x=Math.min(P.od,r+10);L.splice(L.length?st.sel+1:0,0,n=='PLAN'?{k:n,x:r?x:Math.round(P.od/2),h:'F',v:1}:n=='LÄNGS'?{k:n,z:z-10}:n=='KONA'?{k:n,x,z:z-10}:n=='GÄNGA'?{k:n,z:z-15,p:PT[r]||1.5}:{k:n,b:Math.max(4,P.gw),x:Math.max(2,r-4)});st.sel=Math.min(st.sel+(L.length>1?1:0),L.length-1)}
+ else if(d.add){L.splice(L.length?st.sel+1:0,0,newEl(d.add,L.slice(0,st.sel+1)));st.sel=Math.min(st.sel+(L.length>1?1:0),L.length-1)}
  else return;edit();st.rit=1;commit();fresh();if(d.add){const i=document.querySelector(`#panel [data-row="${st.sel}"] input`);i?.focus();i?.select()}};
 function start(sc){st.rit=0;if(B.al&&B.al.i<0){st.t=1e9;run=false;info();draw();return}run=true;last=performance.now();if(sc&&innerWidth<=900)$('stage').parentElement.parentElement.scrollIntoView();info();requestAnimationFrame(tick)}
-function tick(n){if(!run)return;const L=lim();st.t=Math.min(st.t+Math.min(.1,(n-last)/1000)*fast,L,stop);last=n;const e=st.t>=L;if(e||st.t>=stop){run=false;if(e){st.t=1e9;if(!B.al)st.seen=1}stop=1e9;draw();info();save()}else{draw();requestAnimationFrame(tick)}}
+function tick(n){if(!run)return;const L=lim();st.t=Math.min(st.t+Math.min(.1,(n-last)/1000)*(PN.on?PN.ovr():fast),L,stop);last=n;const e=st.t>=L;if(e||st.t>=stop){run=false;if(e){st.t=1e9;if(!B.al)st.seen=1}stop=1e9;draw();info();save()}else{draw();requestAnimationFrame(tick)}}
 $('play').onclick=()=>{if(run){run=false;info();draw();save();return}stop=1e9;if(st.rit||st.t>=lim())st.t=0;start()};
 $('one').onclick=()=>{if(st.rit||st.t>=lim())st.t=0;const p=B.pr.find(p=>p.t1>st.t+.01);if(!p)return start();stop=p==B.pr[B.pr.length-1]?1e9:p.t1;if(!run)start()};
 const spd=k=>[['sp1',.4],['sp2',1],['sp3',3]].forEach(([i,v])=>{$(i).setAttribute('aria-pressed',i==k);if(i==k)fast=v});['sp1','sp2','sp3'].forEach(i=>$(i).onclick=()=>spd(i));spd('sp2');
@@ -336,7 +345,7 @@ $('reset').onclick=()=>{S.done=S.done.filter(i=>i!=S.ex);const o=JSON.stringify(
 $('nextex').onclick=()=>S.ex<ex.length-1?openEx(S.ex+1):openOwn(create(blank()));
 $('tip').onclick=()=>{const h=$('hint');h.hidden=!h.hidden;h.textContent='Tips: '+ex[S.ex].h;$('tip').textContent=h.hidden?'Visa tips':'Dölj tips'};
 $('back').onclick=()=>{commit();save();S.at='home';show()};
-$('new').onclick=()=>{gone=null;openOwn(create(blank()))};$('newex').onclick=()=>{gone=null;openOwn(create(base()))};
+$('new').onclick=()=>{gone=null;openOwn(create(blank()))};$('newpn').onclick=()=>{gone=null;const id=create(blank());S.progs.find(p=>p.id==id).pn=1;openOwn(id)};$('newex').onclick=()=>{gone=null;openOwn(create(base()))};
 $('exs').onclick=e=>{const b=e.target.closest('button');if(b)openEx(+b.dataset.e)};
 $('progs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.o){gone=null;return openOwn(d.o)}const p=S.progs.find(p=>p.id==(d.c||d.d));if(d.c)create(cl(p.P),(p.name+' kopia').slice(0,40));else{gone=p;S.progs=S.progs.filter(q=>q!=p)}home();save()};
 $('gone').onclick=e=>{if(e.target.id=='ungone'){S.progs.push(gone);gone=null;home();save()}};
@@ -345,6 +354,322 @@ function old(){try{const d=JSON.parse(localStorage.getItem('igf-ovning-1'));if(!
 function boot(d){try{d=d?.v==2?d:JSON.parse(localStorage.getItem(KEY))}catch{}
  if(d?.v==2){S={...S,...d};S.progs=S.progs.map(p=>({...p,P:{...blank(),...p.P}}));if(S.P)S.P={...blank(),...S.P};if(d.st){st={...st,...d.st};if(st.t==null)st.t=1e9}if(own()&&!prog()||S.at=='ex'&&!(ex[S.ex]&&S.P))S.at='home'}else old();
  show(0)}
+// Maskinpanelen: samma program som i den vanliga vyn, men styrt från en ritad P300-panel. Ligger i en egen skuggrot så att utseendet inte krockar.
+const PN=(()=>{
+let sr,ph=0,wide=1;
+const M={on:0,ran:0,scr:'proc',menu:'',side:1,row:0,col:0,top:0,prow:0,buf:'',msg:'',alarm:'',need:0,mode:'auto',ax:'Z',mul:10,feed:100,rapid:100,s1:100,s2:100,lit:new Set(['light']),door:0,es:0,fast:0,help:1,view:'',hw:0,x:0,z:0,w:0,key:'',nc:null,ny:0};
+const $=i=>sr.getElementById(i),all=q=>sr.querySelectorAll(q),n3=v=>(+v).toFixed(3),f1=v=>v.toFixed(1),host=()=>document.getElementById('pn'),set=(e,h)=>{if(e._h!==h){e.innerHTML=h;e._h=h}},file=()=>(prog()?.name||'OVNING').toUpperCase().replace(/[^A-ZÅÄÖ0-9]+/g,'-').slice(0,20);
+const CSS_=`*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}:focus-visible{outline:3px solid #ff5a1f;outline-offset:2px}
+#all{display:flex;flex-direction:column;font:17px/1.5 Barlow,"Segoe UI",sans-serif;color:var(--ink)}
+#room{background:#2b2d2f;outline-offset:-3px;user-select:none;-webkit-user-select:none;font-family:"Barlow Condensed","Arial Narrow",sans-serif;color:#e8eaea;scroll-margin-top:0}
+.bx{overflow:hidden}.bx>*{position:relative;transform-origin:0 0}
+.wide #room{display:flex;justify-content:safe center;overflow:auto}.wide #size{position:relative;overflow:hidden;flex:none}.wide .bx{position:absolute}.wide #top{display:contents}
+.stack .bx{margin:0 auto 8px}.stack #top{position:sticky;top:0;z-index:5;background:#2b2d2f}.stack #top .bx{margin-bottom:0}.stack #mc{flex-wrap:wrap}.stack #mc>div{height:320px}.stack #row{order:-1}.stack #size{display:flex;flex-direction:column}.stack #b-lucka{order:9}
+.nar #bez{left:10px;right:10px}.nar #fk{left:2px;right:2px}.nar .gr,.nar #scr[data-s=test] .tb{display:none}.nar #scr[data-s=test] .gr,.nar #scr[data-s=man] .gr{display:block}.nar #scr[data-s=man] .tb{display:none}.nar #soft{grid-template-columns:16px repeat(8,1fr) 34px}.nar #soft button{font-size:13px;line-height:16px}.nar #scr .t1 em{margin-right:0}.nar .dlg{left:90px}.nar .tab{padding:0 10px;margin-left:0}.nar #scr .t2 span{overflow:hidden}
+#say{background:#ffd23f;color:#1b1e20;padding:10px var(--pad);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:2px 32px;align-items:start;min-height:76px;font-size:18px;line-height:1.35}#tx{grid-row:span 2}
+#say p{margin:0}#say b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:22px;margin-right:10px}#say small{font-size:14px;grid-column:2}
+.stack #say{grid-template-columns:minmax(0,1fr);font-size:16px;padding:8px var(--pad);min-height:0}.stack #tx{height:44px;overflow:auto}.stack #nxt{min-height:44px}.stack #say small{grid-column:1}.stack #say b{font-size:18px}
+#row{display:flex;flex-wrap:wrap;gap:8px;padding:12px var(--pad)}#views{display:flex;flex-wrap:wrap;gap:4px;margin-right:auto}
+#row button{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:4px;background:none;font-weight:600}#row [aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main)}
+#chk2{padding:8px var(--pad) 28px}#chk2 h2{font:700 28px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0}#msg2{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px}#msg2 button{width:100%;text-align:left;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:4px;background:none}#msg2 .fel{border:2px solid var(--red)}#msg2 .fel b{color:var(--red)}#chk2 small{color:var(--soft);font-size:15px}
+/* luckan */
+#door{width:340px;height:964px;background:linear-gradient(90deg,#d9dad5,#f0f0ec 30%,#e4e4df 78%,#a9aaa6)}
+#door .frame{position:absolute;left:18px;top:60px;width:300px;height:600px;border-radius:16px;background:#1a1c1d;padding:12px;box-shadow:inset 0 0 0 3px #4a4d4f,0 2px 0 #fff}
+#win{display:block;width:276px;height:576px;border-radius:8px;background:#0c0f10}
+#door .grip{position:absolute;left:290px;top:690px;width:20px;height:150px;border-radius:10px;background:linear-gradient(90deg,#55595b,#1f2122)}
+#door p{position:absolute;left:24px;top:700px;width:240px;margin:0;color:#33383a;font:600 21px/1.25 "Barlow Condensed","Arial Narrow",sans-serif}
+/* panelens plåt */
+.pl{background:linear-gradient(#55585a,#494c4e);box-shadow:inset 0 1px 0 #74787a,inset 0 -2px 0 #2c2e30,0 0 0 2px #1d1f20}
+#name{position:absolute;left:30px;top:10px;font-size:19px;font-weight:600;letter-spacing:.02em;background:#2e3032;border-radius:4px;padding:1px 14px}
+#bez{position:absolute;left:40px;right:40px;top:44px;height:522px;background:#1b1d1e;box-shadow:inset 0 0 0 2px #0c0d0d,0 0 0 9px #3f4244,0 0 0 10px #686c6e}
+/* skärmen */
+#scr{position:absolute;inset:6px;background:#c9ced6;color:#111;font:500 16px/20px "M PLUS 1 Code","MS Gothic",Consolas,monospace;overflow:hidden;white-space:pre}
+#scr .st{height:38px;background:#0a0b0b;color:#dfe3e3;display:flex;align-items:center;gap:20px;padding:0 10px 0 4px;font-size:14px;line-height:16px}
+#scr .st svg{width:34px;height:30px;flex:none}#scr .st time{margin-left:auto;text-align:right}
+#scr .t1{height:25px;line-height:25px;background:#c3c8cf;display:flex;font-size:18px;padding-left:6px;border-bottom:1px solid #8a9098}#scr .t1 span:nth-child(2){margin-left:52px;flex:1}
+#scr .t1 em{font-style:normal;background:#1c5fd4;color:#fff;padding:0 26px;margin-right:120px}
+#scr .t2{height:28px;line-height:30px;background:#10226e;color:#fff;display:flex;font-size:17px;padding-left:6px;align-items:flex-end}#scr .t2 span{flex:1}
+.tab{font:inherit;font-size:15px;line-height:24px;border:0;height:24px;padding:0 18px;margin-left:3px;background:#8c9096;color:#111;clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 100%,0 100%)}.tab.on{background:#fbf5d4}
+#main{position:relative;height:333px;overflow:hidden;display:flex;gap:6px;padding:4px 4px 0;background:#aab0b9}
+#side{position:absolute;right:0;top:63px;width:42px;height:335px;background:#aab0b9;display:grid;align-content:end;gap:4px;padding:3px;z-index:2}
+#side svg{width:36px;height:36px;background:#1a1c1e;border:1px solid #e8eaec}
+.tb{width:486px;flex:none;background:#c9ced6}
+.tb table{border-collapse:collapse;width:100%;table-layout:fixed;font-size:15px;line-height:18px}
+.cap{display:flex;justify-content:space-between;background:#c3c8cf;height:20px;font-size:15px;padding-left:4px}.cap b{background:#1c5fd4;color:#fff;font-weight:500;padding:0 14px}
+.tb th{font-weight:500;background:#d3d7dd;border:1px solid #4d535a;padding:0;height:19px;font-size:14px;text-align:center}
+.tb td{border:1px solid #7b828a;padding:0 4px;height:18px;overflow:hidden;background:#c0cbdc}.tb td.r{text-align:right}.tb td.w{background:#fff}.tb td.red{color:#d01515}
+.tb tr.s2 td:first-child{background:#111;color:#fff}.tb tr.er td:nth-child(2){color:#c01010}.tb p{margin:8px;white-space:normal}.tb td{white-space:pre}.tb tr.cur td:nth-child(2){background:#10226e;color:#fff}.tb tr.run td{background:#9fe0a0}.tb tr.run td:nth-child(2){background:#157a2a;color:#fff}
+.tb td.sel{background:#10226e!important;color:#fff}
+.gr{flex:1;background:#050606;position:relative;margin-right:42px}.gr svg{position:absolute;inset:0;width:100%;height:100%}
+.gr dl{white-space:pre;position:absolute;left:8px;top:6px;margin:0;color:#8fd0ff;font-size:17px;line-height:21px;z-index:1}
+#scr pre{margin:0;font:inherit;font-size:15px;line-height:19px;background:#0a0c0d;color:#8fe6ff;width:100%;height:100%;padding:8px 12px;overflow:auto;margin-right:42px}
+.dlg{position:absolute;left:330px;top:44px;width:340px;height:270px;background:#c3c8cf;border:2px solid;border-color:#fff #555 #555 #fff;z-index:3}
+.dlg h4{margin:0;font:600 15px/24px "M PLUS 1 Code",Consolas,monospace;color:#fff;background:linear-gradient(90deg,#0b1a55,#2d7fd0);padding:0 6px}
+.dlg textarea{display:block;width:312px;height:216px;margin:12px;border:2px solid;border-color:#666 #eee #eee #666;border-radius:0;background:#fff;color:#111;font:500 16px/22px "M PLUS 1 Code",Consolas,monospace;padding:4px 6px;resize:none;user-select:text;-webkit-user-select:text}
+#inp{height:26px;display:flex;gap:6px;padding:2px 4px;background:#c3c8cf}#inp b{width:150px;background:#fff;border:1px solid #555;font-weight:600;padding:0 5px;line-height:20px}#inp span{flex:1;border:1px solid #8a9098;padding:0 8px;line-height:20px;overflow:hidden}#inp .al{background:#d01515;color:#fff}
+#soft{height:60px;display:grid;grid-template-columns:46px repeat(8,1fr) 46px;background:#c9ced6;border-top:1px solid #6d747c}
+#soft button{border:0;border-right:2px solid #6d747c;background:#d3d7dd;padding:0 2px;font:500 15px/19px "M PLUS 1 Code",Consolas,monospace;color:#111;text-align:center;position:relative;white-space:pre-line}
+#soft i{border-right:2px solid #6d747c;background:#d3d7dd}#soft .c::after{content:"";position:absolute;right:0;top:0;border:7px solid;border-color:#1c4fc0 #1c4fc0 transparent transparent}
+#soft button:disabled{cursor:default}
+/* knappar */
+.k{position:relative;border:0;border-radius:5px;background:linear-gradient(#f3f2ec,#d6d5cd);color:#1c1e1f;box-shadow:0 3px 0 #8b8b84,0 4px 3px #1a1b1c;padding:0;font:500 19px/1 "Barlow Condensed","Arial Narrow",sans-serif;display:grid;place-items:center}
+.k:active{transform:translateY(2px);box-shadow:0 1px 0 #8b8b84}
+.k svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.8}
+.k.g{background:linear-gradient(#a3a7a9,#85898b);box-shadow:0 3px 0 #54585a,0 4px 3px #1a1b1c}
+.k.b{background:linear-gradient(#bccbe0,#96a8c4);box-shadow:0 3px 0 #60708a,0 4px 3px #1a1b1c}
+.k.l{background:linear-gradient(#c4bccb,#a299ab);box-shadow:0 3px 0 #6c6474,0 4px 3px #1a1b1c}
+.k.q{background:linear-gradient(#cfe0e2,#aebfc2);box-shadow:0 3px 0 #6d7c7f,0 4px 3px #1a1b1c}
+.k.r{background:linear-gradient(#ee3d2f,#c71f14);box-shadow:0 3px 0 #7d0e07,0 4px 3px #1a1b1c;color:#1c0806}
+.k.bl{background:#17191a;color:#fff;box-shadow:0 3px 0 #000,0 0 0 1px #5e6264}
+.k[data-lamp]::before{content:"";position:absolute;left:4px;top:4px;width:8px;height:8px;border-radius:50%;background:#26292a}
+.k.lit::before{background:#7dff3c;box-shadow:0 0 7px 2px #7dff3c}
+.k small{position:absolute;right:4px;bottom:3px;font-size:11px}
+.hint{outline:5px solid #ffd23f!important;outline-offset:3px;animation:h 1s infinite alternate}@keyframes h{to{outline-color:#ff7a1a}}
+#fk{position:absolute;left:14px;right:14px;top:580px;height:52px;display:grid;grid-template-columns:repeat(10,1fr);justify-items:center;align-items:center;background:#3f4244;clip-path:polygon(0 0,100% 0,100% 74%,96% 100%,4% 100%,0 74%)}
+#fk .k{width:52px;height:32px;font-size:18px}
+#kb{position:absolute;inset:0;padding:34px 22px 0}
+.row{display:flex;gap:7px;margin-bottom:9px}.row .k{height:41px;flex:1;font-size:19px}
+.lam{display:flex;gap:7px;height:16px}.lam i{flex:1;position:relative}.lam i::after{content:"";position:absolute;left:50%;top:0;margin-left:-5px;width:10px;height:10px;border-radius:50%;background:#1e2021}.lam .on::after{background:#7dff3c;box-shadow:0 0 8px 2px #7dff3c}
+.pad{display:grid;grid-template-columns:repeat(2,44px) 1fr repeat(4,46px) 1fr 46px;gap:10px 7px;margin-top:22px}.pad .k{height:43px;font-size:21px}
+/* maskinknappar */
+#mc{display:flex;gap:4px;background:#1d1f20;padding:2px}
+#mc>div{background:linear-gradient(#4a4d4f,#3d4042);box-shadow:inset 0 1px 0 #6a6e70;padding:8px;position:relative}
+.rnd{display:block;border:0;border-radius:50%;width:62px;height:62px;margin:10px auto 0;box-shadow:0 0 0 7px #191b1c,0 0 0 8px #55595b}
+.g3{display:grid;grid-template-columns:repeat(3,44px);gap:6px}.g3 .k{height:36px;font-size:18px}.g3 .k svg{width:24px;height:24px}
+.lb{display:grid;gap:3px 6px;justify-items:center}.lb label,.lb span{font-size:11px;line-height:11px;height:22px;display:grid;place-items:end center;text-align:center;text-transform:uppercase}.lb .k{width:46px;height:38px}
+.dial{border:0;background:none;padding:0;width:112px;height:104px;display:block}.dial svg{width:112px;height:104px;display:block}.dial text{fill:#e8eaea;font-size:11px;text-anchor:middle}
+.cap2{font-size:13px;line-height:14px;text-align:center}
+.disp{background:#111;color:#9dff4a;font:600 26px/32px "M PLUS 1 Code",Consolas,monospace;text-align:right;padding:0 10px;margin-bottom:8px;border-radius:3px}
+.tx .k{font-size:11.5px;line-height:12px;padding:0 3px;text-align:center}
+@media(prefers-reduced-motion:reduce){.hint{animation:none}}`;
+const I={arr:'<path d="M3 12h12M11 7l5 5-5 5"/>',box:'<rect x="3" y="6" width="12" height="12"/><path d="M6 12h6M10 9l3 3-3 3M16 4l6 8-6 8"/>',skip:'<rect x="3" y="6" width="12" height="12"/><path d="M5 16L13 8M16 4l6 8-6 8"/>',dry:'<path d="M2 12l2-5 3 10 3-10 3 10 2-5M16 4l6 8-6 8"/>',lock:'<path d="M3 4h12l7 8-7 8H3M4 12h9M10 9l3 3-3 3"/>',tap:'<path d="M3 9h13a4 4 0 0 1 4 4v3h-5v-2H3zM10 9V5M6 5h8"/><circle cx="17" cy="20" r="2"/>',bulb:'<path d="M8 15a6 6 0 1 1 8 0v3H8zM9 21h6"/>',stop:'<circle cx="10" cy="12" r="6"/><path d="M17 4l6 8-6 8"/>',hand:'<path d="M7 20l-3-7 2-1 2 3V5h2v6V3h2v8V5h2v7V7h2v9l-3 4z"/>',seq:'<rect x="4" y="5" width="16" height="14" stroke-dasharray="7 3"/><path d="M12 8v8"/>',mo:'<path d="M4 4h12v6H4zM8 4v6M12 4v6M5 20l3-6h8l4 3-6 4z"/>',air:'<path d="M5 3v12M10 3v12M5 18v3M10 18v3"/><circle cx="18" cy="12" r="4"/><path d="M15 12h6"/>',wheel:'<circle cx="12" cy="9" r="7"/><circle cx="12" cy="9" r="2"/><path d="M12 11v5M10 8L6 6M14 8l4-2M12 19v4"/>',s1:'<path d="M2 8h10v8H2zM12 5h5v14h-5zM17 7h4v3h-4zM17 14h4v3h-4z"/>',s2:'<path d="M22 8H12v8h10zM12 5H7v14h5zM7 7H3v3h4zM7 14H3v3h4z"/>',ccw:'<path d="M5 14a7 7 0 1 1 5 5M5 14l-3-4M5 14l4-3"/>',cw:'<path d="M19 14a7 7 0 1 0-5 5M19 14l3-4M19 14l-4-3"/>',clamp:'<path d="M12 2v7M9 6l3 3 3-3M12 22v-7M9 18l3-3 3 3M4 12h16"/>',l:'<path d="M20 12H5M10 7l-5 5 5 5"/>',r:'<path d="M4 12h15M14 7l5 5-5 5"/>',u:'<path d="M12 20V5M7 10l5-5 5 5"/>',d:'<path d="M12 4v15M7 14l5 5 5-5"/>',wv:'<path d="M2 14V9q3-5 5 0v6q3 5 5 0V9q3-5 5 0v6q3 5 5 0"/>',plus:'<path d="M12 5v14M5 12h14"/>',edit:'<path d="M4 4l10-1 7 9-7 9L4 20l6-8z"/>',tdat:'<path d="M4 4v16M9 20V9l3-4v15M14 20h7v-7h-5"/>',par:'<path d="M2 12h20M6 8l-4 4 4 4M18 8l4 4-4 4"/>',open:'<path d="M5 4v15h14M12 9H8M10 7L8 9l2 2"/>',close:'<path d="M19 4v15H5M12 9h4M14 7l2 2-2 2"/>',info:'<path d="M12 4c6 0 9 3 9 7s-3 7-9 7l-5 3 1-4c-3-1-5-3-5-6 0-4 3-7 9-7zM12 8v0M12 11v4"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const H={X:['X','Väljer X-axeln för ratten. X är diametern.'],Z:['Z','Väljer Z-axeln för ratten. Z är längden.'],C:['C','Väljer C-axeln, spindelns vridning.'],Y:['Y','Väljer Y-axeln.'],W:['W','Väljer W-axeln. Den flyttar subspindeln.'],m1:['1/1','Ratten går i minsta steg.'],m10:['10/1','Ratten går i tio gånger större steg.'],m50:['50/1','Ratten går i femtio gånger större steg.'],
+ estop:['Nödstopp','Stannar allt direkt. Tryck en gång till för att lossa och sedan RESET.'],start:['Cykelstart','Startar programmet, eller fortsätter efter ett stopp.'],hold:['Slide hold','Stannar matningen. Spindeln fortsätter snurra. Tryck cykelstart för att fortsätta.'],reset:['Reset','Nollställer och går tillbaka till början av programmet.'],
+ sb:['Single block','Enkelblock. Här stannar övningen efter varje process. Maskinen stannar efter varje rad i NC-programmet.'],bs:['Block skip','Hoppar över rader som börjar med snedstreck.'],dry:['Dry run','Torrkörning. Kör programmet med matning från ratten, utan ämne.'],ml:['Machine lock','Programmet går på skärmen, men axlarna står still.'],coff:['All coolant off','Stänger av all kylvätska.'],light:['Light','Lampan inne i maskinen.'],A:['A','Väljer revolver A.'],os:['Optional stop','Stannar vid M01 i programmet.'],mid:['Mid auto manual','Låter dig köra för hand mitt i ett program.'],cool:['Coolant on','Sätter på kylvätskan. Titta i luckan när programmet går.'],air:['Air blow','Blåser rent med luft.'],B:['B','Väljer revolver B, om maskinen har två.'],seq:['Sequence restart','Startar om mitt i programmet.'],il:['Interlock release','Släpper en spärr. Används bara när man vet varför den slog till.'],mo:['Machine operation','Öppnar bilden för maskinens egna funktioner.'],
+ tm:['Tool index −','Vrider revolvern ett steg bakåt.'],tp:['Tool index +','Vrider revolvern ett steg framåt.'],dopen:['Door open','Öppnar luckan. Programmet kan inte starta då.'],dclose:['Door close','Stänger luckan.'],
+ sstop:['Spindle stop','Stannar spindeln.'],scl:['Spindle clamp','Låser spindeln så att den inte vrids.'],sccw:['Spindle CCW','Startar spindeln moturs.'],scw:['Spindle CW','Startar spindeln medurs.'],sjog:['Spindle jog','Snurrar spindeln sakta så länge du håller in knappen.'],sidx:['Spindle index','Vrider spindeln till ett bestämt läge.'],
+ S1:['S1','Väljer huvudspindeln.'],S2:['S2','Väljer subspindeln.'],hw:['Ratt på','Kopplar in ratten.'],Wl:['W vänster','Kör subspindeln mot huvudspindeln.'],Wr:['W höger','Kör subspindeln bort från huvudspindeln.'],Cl:['C moturs','Vrider spindeln moturs.'],Cr:['C medurs','Vrider spindeln medurs.'],ab:['Luft','Luftpistol.'],ju:['Pil upp','Kör verktyget bort från centrum i X.'],jd:['Pil ner','Kör verktyget mot centrum i X.'],jl:['Pil vänster','Kör verktyget mot chucken i Z.'],jr:['Pil höger','Kör verktyget bort från chucken i Z.'],rap:['Snabbgång','Håll in ihop med en pil för att köra fort.'],
+ auto:['AUTO','Automatisk drift. Här kör man program.'],mdi:['MDI','Här skriver man en rad och kör den direkt.'],man:['MANUAL','Manuell drift. Välj axel och vrid på ratten.'],op:['Operation','Bilden för att köra maskinen.'],prog:['Program','Bilden för att programmera. Här finns IGF.'],tool:['Tool data','Bilden för verktyg.'],par:['Parameter','Maskinens inställningar.'],mac:['MacMan','Logg över körningar och larm.'],
+ write:['Write','Skriver in det du har knappat in i den mörkblå rutan.'],BS:['BS','Tar bort det sista tecknet.'],can:['Cancel','Tömmer inmatningen.'],up:['Pil upp','Flyttar markören en rad upp.'],down:['Pil ner','Flyttar markören en rad ner.'],left:['Pil vänster','Flyttar markören en ruta åt vänster.'],right:['Pil höger','Flyttar markören en ruta åt höger.'],next:['Nästa meny','Visar fler menyer.'],info:['Hjälp','Visar hjälp om larm.'],pw:['Control on','Slår på styrsystemet.'],poff:['Control off','Stänger av styrsystemet.'],
+ feed:['Matning %','Ratten ändrar matningen. På 0 står verktyget still.'],rapid:['Rapid override','Ratten ändrar farten i snabbgång.'],s1:['S1 %','Ratten ändrar huvudspindelns varvtal.'],s2:['S2 %','Ratten ändrar subspindelns varvtal.'],wheel:['Handratten','Flyttar vald axel. Tryck till vänster för minus och till höger för plus.']};
+const LAMP='X Z C Y W m1 m10 m50 sb bs dry ml coff light A os mid cool air B il mo S1 S2 hw sstop scl sccw scw'.split(' ');
+const K=(id,t,cls='',st='')=>`<button class="k ${cls}" data-k="${esc(id)}"${LAMP.includes(id)?' data-lamp':''} aria-label="${esc(H[id]?H[id][0]:id)}" ${st?`style="${st}"`:''}>${t}</button>`;
+function dials(){sr.querySelectorAll('[data-d]').forEach(b=>{const id=b.dataset.d,max=+b.dataset.max,a=v=>(-135+270*v/max)*Math.PI/180,v=M[id];let s='';
+ for(let i=0;i<=10;i++){const q=a(max*i/10),n=i%2==0;s+=`<path d="M${56+36*Math.sin(q)} ${54-36*Math.cos(q)}L${56+41*Math.sin(q)} ${54-41*Math.cos(q)}" stroke="#e8eaea" stroke-width="1.5"/>`;if(n)s+=`<text x="${56+49*Math.sin(q)}" y="${58-48*Math.cos(q)}">${max*i/10}</text>`}
+ b.innerHTML=`<svg viewBox="0 0 112 104" aria-hidden="true">${s}<circle cx="56" cy="54" r="32" fill="#26292b" stroke="#7b8184" stroke-width="2"/><g transform="rotate(${-135+270*v/max} 56 54)"><rect x="45" y="24" width="22" height="58" rx="9" fill="#a9afb2" stroke="#e4e8ea"/><path d="M56 26v18" stroke="#111" stroke-width="4"/></g></svg>`;b.setAttribute('aria-label',H[id][0]+' '+v)});
+ $('disp').textContent=M.s2+' %';let t='';for(let i=0;i<50;i++)t+=`<path d="M0 -62v${i%5?6:10}" transform="rotate(${i*7.2+(M.hw||0)})" stroke="#eceeee" stroke-width="1.3"/>`;
+ $('hw').innerHTML=`<circle r="65" fill="#222426" stroke="#6d7274" stroke-width="2"/>${t}<circle r="47" fill="#4a4d4f" stroke="#7b8082"/><g transform="rotate(${M.hw||0})"><circle cx="0" cy="34" r="10" fill="#17191a" stroke="#8b9092"/></g><text x="-24" y="6" fill="#fff" font-size="26" text-anchor="middle">−</text><text x="24" y="6" fill="#fff" font-size="26" text-anchor="middle">+</text>`}
+function parts(){$('fk').innerHTML=K('info',ic('info'))+[1,2,3,4,5,6,7,8].map(n=>K('F'+n,'F'+n)).join('')+K('next','▶');
+const al=(a,c)=>a.split('').map(x=>K('_'+x,x,c)).join('');
+$('kb').innerHTML=`<div class="lam"><i data-l="auto"></i><i data-l="mdi"></i><i data-l="man"></i><i style="visibility:hidden"></i><i data-l="op"></i><i data-l="prog"></i><i data-l="tool"></i><i data-l="par"></i><i data-l="mac"></i></div>
+<div class="row">${K('auto',ic('box'),'l')+K('mdi',ic('edit'),'l')+K('man',ic('hand'),'l')}<span style="flex:1"></span>${K('op',ic('plus'),'b')+K('prog',ic('edit'),'b')+K('tool',ic('tdat'),'b')+K('par',ic('par'),'b')+K('mac','Mac Man','b','font-size:14px;line-height:14px')}</div>
+<div style="height:14px"></div><div class="row">${al('QWERTYUIOP')}</div><div class="row">${K('__','Tab','','font-size:14px')+al('ASDFGHJKL')}</div><div class="row">${K('__','Shift','','font-size:14px')+al('ZXCVBNM')+K('__','Shift','','font-size:14px')+K('BS','Del','','font-size:14px')}</div><div class="row">${K('__','Ctrl','','font-size:14px')+K('__','Alt','','font-size:14px')+K('__','Fn','','font-size:14px')+K('_ ','Space','','flex:2.2;font-size:15px')+al('[]')+K('__','Alt','','font-size:14px')+K('__','Ctrl','','font-size:14px')+K('__','Caps','','font-size:14px')}</div>
+<div class="pad">${K('__',ic('skip'),'l')+K('__',ic('box'),'l')}<i></i>${al('789/')}<i></i>${K('BS','BS','l')}
+${K('__','P↑','l')+K('__','P↓','l')}<i></i>${al('456*')}<i></i>${K('can','/​/','l','font-size:18px')}
+${K('up',ic('u'),'l')+K('down',ic('d'),'l')}<i></i>${al('123+')}<i></i>${K('write',ic('arr')+'<small>WRITE</small>','l','grid-row:span 2;height:auto;min-height:96px')}
+${K('left',ic('l'),'l')+K('right',ic('r'),'l')}<i></i>${al('0.=-')}<i></i></div>`;
+const dial=(id,max,cap)=>`<div style="width:112px"><button class="dial" data-d="${id}" data-max="${max}" aria-label="${H[id][0]}"></button><div class="cap2">${cap}</div></div>`;
+const L=(id,lab,t,c)=>`<div class="lb"><span>${lab}</span>${K(id,t,c)}</div>`;
+$('mc').innerHTML=`<div style="width:92px;background:#26282a"><div style="background:#ffd400;border-radius:4px;height:88px;width:74px;margin:0 auto"><button class="rnd" data-k="estop" aria-label="Nödstopp" style="background:radial-gradient(circle at 38% 30%,#ff8a7a,#d31a0f 60%);width:66px;height:66px;margin:0 auto;position:relative;top:10px;box-shadow:0 6px 0 #7d0e07"></button></div>
+<button class="rnd" data-k="start" aria-label="Cykelstart" style="background:radial-gradient(circle at 38% 30%,#5fcf7d,#0f7a34 65%);margin-top:18px"></button><button class="rnd" data-k="hold" aria-label="Slide hold" style="background:radial-gradient(circle at 38% 30%,#ff8a7a,#c71f14 65%);margin-top:22px"></button></div>
+<div style="width:164px"><div class="g3">${K('X','X')+K('Z','Z')+K('C','C')+K('Y','Y')+K('W','W')}<i></i>${K('m1','1/1')+K('m10','10/1')+K('m50','50/1')}</div><button data-k="wheel" aria-label="Handratten" style="display:block;border:0;background:none;padding:0;margin:8px auto 0"><svg id="hw" width="134" height="134" viewBox="-67 -67 134 134"></svg></button></div>
+<div style="width:164px"><div class="g3">${K('S1',ic('s1'),'b')+K('hw',ic('wheel'),'q')+K('S2',ic('s2'),'b')+K('Wl','W←','q')}<i></i>${K('Wr','W→','q')+K('Cl',ic('ccw'),'q')+K('ab',ic('air'),'q')+K('Cr',ic('cw'),'q')}</div><div class="g3" style="margin-top:14px"><i></i>${K('ju',ic('u'),'q')}<i></i>${K('jl',ic('l'),'q')+K('rap',ic('wv'),'g')+K('jr',ic('r'),'q')}<i></i>${K('jd',ic('d'),'q')}<i></i></div></div>
+<div style="width:366px"><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:3px 4px">${L('sb','Single block',ic('box'),'g')+L('bs','Block skip',ic('skip'),'g')+L('dry','Dry run',ic('dry'))+L('ml','Machine lock',ic('lock'))+L('coff','All coolant off',ic('tap'),'r')+L('light','Light',ic('bulb'),'g')+L('A','Individual mode','A')}<i></i>${L('os','Optional stop',ic('stop'),'g')+L('mid','Mid auto manual',ic('hand'),'g')+L('cool','Coolant on',ic('tap'),'g')+L('air','Air blow',ic('air'),'g')+L('B','&nbsp;','B')}<i></i>${L('seq','Sequence restart',ic('seq'),'g')+L('il','Interlock release','I-L')+L('mo','Machine operation',ic('mo'),'bl')}</div>
+<div style="position:absolute;left:10px;bottom:4px;display:flex;gap:16px;align-items:end">${dial('feed',200,'FEED %')}<div style="display:flex;gap:6px;padding-bottom:22px">${L('tm','Tool index','−','g')+L('tp','&nbsp;','+','g')+L('dopen','Door open',ic('open'),'g')+L('dclose','Door close',ic('close'),'g')}</div></div></div>
+<div style="width:134px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:1px 4px">${L('sstop','Spindle stop',ic('s1'),'r')+L('scl','Spindle clamp',ic('clamp'),'g')+L('sccw','Spindle CCW',ic('ccw'))+L('scw','Spindle CW',ic('cw'))}</div><div style="position:absolute;bottom:4px;left:11px">${dial('s1',200,'S1 %')}</div></div>
+<div style="width:164px"><div class="disp" id="disp"></div><div class="g3">${K('__',ic('wheel'),'q')+K('__','▼','q')+K('__','▲','q')+K('__',ic('stop'),'r')+K('__',ic('ccw'),'q')+K('__',ic('cw'),'q')}</div><div style="position:absolute;bottom:4px;left:26px">${dial('s2',200,'S2 %')}</div></div>
+<div style="width:164px" class="tx"><div class="g3">${K('__','Mach. Navi','bl')+K('__','Prog. search','g')+K('__','Link on/off','q')+K('__','','q')+K('__','Power off','q')+K('__','Loader stop','q')+K('__','Loader link','q')}<i></i>${K('__','Home pos','g')}</div><div style="position:absolute;bottom:4px;left:26px">${dial('rapid',100,'RAPID %')}</div></div>
+<div style="flex:1;background:#26282a;display:grid;gap:10px;align-content:start;justify-items:center;font-size:12px;text-align:center">${K('reset','RESET','g','width:62px;height:52px;font-size:18px;color:#fff;background:#6b6f71')}<span>CONTROL ON</span>${K('pw','','','width:54px;height:42px;background:#ffb52e;box-shadow:0 0 14px #ffb52e')}<span>OFF</span>${K('poff','','r','width:54px;height:42px')}<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="#0d0e0f" stroke="#707577" stroke-width="3"/><path d="M22 12v20" stroke="#c9cdcf" stroke-width="5"/></svg></div>`;
+$('side').innerHTML=['<text x="18" y="22" text-anchor="middle" font-size="12" font-weight="600" fill="#e8eaec">OSP</text>','<path d="M9 9h12v12H9zM24 9v18M20 27h8" stroke="#e8eaec" fill="none" stroke-width="2"/>','<path d="M8 9h20v18H8zM18 13v10M13 18h10" stroke="#e8eaec" fill="none" stroke-width="2"/>','<path d="M7 8h16v12H7zM14 23v5h15V15h-3" stroke="#e8eaec" fill="none" stroke-width="2"/>'].map(p=>`<svg viewBox="0 0 36 36">${p}</svg>`).join('');
+}
+
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+// Läget just nu: tid, process och var subspindeln är
+function now(){const L=lim(),T=M.ran?Math.min(st.t,L):0,c=at(T),p=c.p,halt=!!(M.ran&&B.al&&st.t>=L),end=!!(M.ran&&!B.al&&st.t>=B.T),ez=c.k*c.k*(3-2*c.k),has=k=>B.pr.some(p=>p.key==k);
+ return{c,p,halt,end,T,i:M.ran&&c.v?c.v.i:-1,E:!p?1:p.key=='grip'?1-ez:p.key=='ut'?ez:p.E,D:!p?0:p.key=='lr'?ez:p.D,fell:end&&!P.sub&&has('av'),sp:B.zs.findIndex(z=>z>-P.len-B.pm2-P.av),real:end?B.real:M.ran&&c.v?c.v.real+(c.v.ev?0:0):0}}
+// Svarven sedd genom luckan
+function win(n){const{c,p,E,D}=n,man=M.mode=='man',a=man?B.raw:c.a,o=P.od/2,k=Math.min(150/P.ut,118/o,2.2),cy=330,X=z=>42+(z-B.zj)*k,Y=r=>cy-r*k,li=M.lit.has('light'),spin=run&&p?.kind,jx=250,gx=X(-P.grip),sh=man?0:D*(jx-gx),R=o*k,q=Math.max(1,Math.floor(B.N/500));
+ const part=(i0,i1,dx,dy=0)=>{const u=[],l=[];for(let i=i0;i<i1;i+=q){const r=a.u[i]>a.i[i]?a.u[i]:0,s=a.u[i]>a.i[i]?a.l[i]:0;u.push(f1(X(B.zs[i])+dx)+' '+f1(Y(r)));l.push(f1(X(B.zs[i])+dx)+' '+f1(Y(-s)))}return u.length?`<path d="M${u.join('L')}L${l.reverse().join('L')}Z" fill="url(#mt)" stroke="#2c3235" stroke-width=".7" ${dy?`transform="translate(0 ${f1(dy)})"`:''}/>`:''};
+ const f=spin&&!calm.matches?.35+.65*Math.abs(Math.cos(ph)):1,jaw=(x,w,r)=>`<rect x="${f1(x)}" y="${f1(cy-r-38*f)}" width="${w}" height="${f1(38*f)}" fill="#8f979b" stroke="#3b4144"/><rect x="${f1(x)}" y="${f1(cy+r)}" width="${w}" height="${f1(38*f)}" fill="#6d7579" stroke="#3b4144"/>`,H=r=>Math.max(84,r+42);
+ let s=`<defs><linearGradient id="mt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f787c"/><stop offset=".3" stop-color="#f3f6f7"/><stop offset=".62" stop-color="#a8b0b4"/><stop offset="1" stop-color="#4a5256"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+ <rect width="276" height="576" fill="${li?'#39444a':'#12171a'}"/><path d="M0 500L276 460V576H0Z" fill="${li?'#59656b':'#1b2226'}"/><path d="M0 528L276 490M0 556L276 520" stroke="${li?'#75828a':'#283136'}" stroke-width="3"/>${li?'<path d="M60 0H216L250 80H26Z" fill="#fff" opacity=".22"/>':''}`;
+ const drop=D==1?E:0,sp=n.sp<0?B.N:n.sp;
+ if(!man&&(D>0||n.fell)){s+=part(0,sp,0);if(!n.fell&&drop<1)s+=part(sp,B.N,sh,drop*260)}else s+=part(0,B.N,0);
+ s+=`<rect x="0" y="${f1(cy-H(R))}" width="24" height="${f1(2*H(R))}" rx="4" fill="url(#mt)" stroke="#2c3235"/>`+jaw(20,22,R);
+ if(P.sub){const e=man?1-M.w/100:Math.max(E,D),J=gx+e*(jx-gx),r=B.rg*k+(man?14:(D==1?E:E>0?1:0)*14);s+=`<rect x="${f1(J+20)}" y="${f1(cy-H(B.rg*k))}" width="240" height="${f1(2*H(B.rg*k))}" rx="4" fill="url(#mt)" stroke="#2c3235"/>`+jaw(J,24,r)}
+ const kind=man?'gy':p?.kind,z=man?M.z:c.z??P.pm+34,r=man?M.x:c.r??o+16;
+ if(!n.end&&!(n.halt&&p&&!p.t)){const m=!man&&p?.side==2,tx=f1(m?X(-P.len-z)+sh:X(z)),ty=f1(Y(r)),b=P.bor.d/2*k;
+  s+=`<g transform="translate(${tx} ${ty}) scale(${m?-1:1} 1)">`+(kind=='bo'||kind=='id'?(kind=='bo'?`<path d="M0 0L${f1(b*.6)} ${f1(-b)}H${f1(P.bor.dj*k+22)}V${f1(b)}H${f1(b*.6)}Z" fill="#c9a43c" stroke="#5c4710"/>`:`<rect x="0" y="0" width="${f1(P.id1.dj*k+34)}" height="${f1(Math.max(5,b*.8))}" fill="#3e474c" stroke="#15191b"/><path d="M0 0l9 1v7l-8 -1z" fill="#ffd23f"/>`)+`<rect x="${f1((kind=='bo'?P.bor.dj:P.id1.dj)*k+20)}" y="-110" width="80" height="150" rx="5" fill="#5d676c" stroke="#20262a"/>`
+   :`<path d="M0 0l12 -4v-10h-12z" fill="#ffd23f" stroke="#5c4710"/><rect x="-1" y="-${kind=='av'||kind=='sp'?70:64}" width="${kind=='av'?10:24}" height="52" fill="#3e474c" stroke="#15191b"/><rect x="-22" y="-190" width="84" height="128" rx="7" fill="#5d676c" stroke="#20262a"/><circle cx="20" cy="-126" r="27" fill="#78838a" stroke="#20262a"/>`)
+   +(M.lit.has('cool')&&run&&p?.kind?[-7,-2,3,8].map(a=>`<path d="M${f1(a*1.5+14)} -54Q${a+8} -20 ${f1(a+Math.sin(ph*3+a)*3)} 26" stroke="#bfe9f5" stroke-width="2.5" fill="none" opacity=".75"/>`).join(''):'')+'</g>'}
+ s+=M.door?'<path d="M4 0V576" stroke="#f0f0ec" stroke-width="10"/><text x="138" y="548" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="22" font-weight="600" fill="#fff">Luckan är öppen</text>':'<path d="M0 0H190L0 330Z" fill="url(#gl)"/>';
+ $('win').innerHTML=s}
+// Den svarta bilden på skärmen
+function G(n){const g=$('g');if(!g)return;const{c,p,D}=n,man=M.mode=='man',live=M.scr=='test'||M.scr=='man',o=P.od/2,L=P.len+P.pm+B.pm2,k=Math.min(236/L,(live?105:150)/o,3.4),cy=live?195:215,X=z=>f1(145+(z+P.len/2)*k),Y=r=>f1(cy-r*k),q=Math.max(1,Math.floor(B.N/600)),line=(a,i0,i1)=>{const r=[];for(let i=i0;i<i1;i+=q)r.push(X(B.zs[i])+' '+Y(a[i]));return r.join('L')};
+ let s=`<path d="M0 ${cy}H290M${X(0)} 20V320" stroke="#fff" stroke-width="1"/>`;
+ if(live){const a=man?B.raw:c.a,i0=!man&&D>0||n.fell?Math.max(0,n.sp):0,h=(t,d)=>{const u=[],w=[];for(let i=i0;i<B.N;i+=q){const on=a.u[i]>a.i[i];u.push(X(B.zs[i])+' '+f1(cy-d*(on?t[i]:0)*k));w.push(X(B.zs[i])+' '+f1(cy-d*(on?a.i[i]:0)*k))}return u.length?`<path d="M${u.join('L')}L${w.reverse().join('L')}Z" fill="#f2cf5b"/>`:''};if(!(D==1&&n.E==1))s+=h(a.u,1)+h(a.l,-1)}
+ else s+=`<rect x="${X(-P.len-B.pm2)}" y="${Y(o)}" width="${f1(L*k)}" height="${f1(o*k)}" fill="#f2cf5b"/>`;
+ if(P.el1.length||P.el2.length)s+=`<path d="M${X(-P.len)} ${Y(B.tg.i[B.i0]||0)}L${line(B.tg.u,B.i0,B.i1)}L${X(0)} ${Y(B.tg.i[B.i1-1]||0)}" fill="none" stroke="#2743d8" stroke-width="2"/>`+(P.bor.d?`<path d="M${line(B.tg.i,B.i0,B.i1)}" fill="none" stroke="#2743d8" stroke-width="2"/>`:'');
+ if(M.scr=='form'){const m=M.side==2,K=m?B.C:B.A,t=a=>X(m?-P.len-a[0]:a[0])+' '+Y(a[1]);K.pt.slice(1).forEach(a=>s+=`<path d="M${t(a)}l-4 -8h8z" fill="none" stroke="#f04a3a" stroke-width="1.4"/>`);const e=K.seg[M.row];if(e)s+=`<path d="M${e.map(t).join('L')}" fill="none" stroke="#ff5fd0" stroke-width="4"/>`}
+ const mk=(z,c)=>`<circle cx="${X(z)}" cy="${cy}" r="11" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M${X(z)} ${cy}v-11a11 11 0 0 1 11 11zM${X(z)} ${cy}v11a11 11 0 0 1 -11 -11z" fill="${c}"/>`;s+=mk(0,'#35c13f')+(P.sub?mk(-P.len,'#3fd0e0'):'');
+ const z=man?M.z:c.z,r=man?M.x:c.r,m=!man&&p?.side==2;
+ if(live&&r!=null&&!n.end&&(man||p?.kind)){const x=m?-P.len-z:z,d=m?-1:1,id=!man&&(p.kind=='id'||p.kind=='bo');s+=`<path d="M${X(x)} ${Y(r)}l${9*d} ${id?5:-5}v${id?9:-13}h${-9*d}z" fill="#ff5fd0"/>`}
+ g.innerHTML=s;const rd=$('rd');if(rd)rd.textContent=!live?'':`X ${(r==null?0:r*2).toFixed(3).padStart(8)}\nZ ${(z??0).toFixed(3).padStart(8)}\nS ${String(run&&p?.kind?Math.round(rpm(p,c.r)*(p.side==2?M.s2:M.s1)/100):0).padStart(8)}`}
+const tm=s=>{s=Math.round(s);return[s/3600|0,(s/60|0)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')};
+// Sidorna på skärmen. En ruta med p eller cor går att ändra.
+const cell=(p,v)=>({p,v:v??n3(getp(p))}),miss=()=>B.std.filter(p=>!B.pr.includes(p));
+function rows(){const s=M.scr;
+ if(s=='form'){const k='el'+M.side,L=P[k],K=M.side==1?B.A:B.C,id='id'+M.side,r=L.map((e,i)=>{const q=K.pt[i+1],b=`${k}.${i}.`,h=f=>EL[e.k].includes(f);return{c:[e.k,h('x')?cell(b+'x'):n3(q[1]*2),h('z')?cell(b+'z'):n3(q[0]),h('p')?cell(b+'p'):h('b')?cell(b+'b'):'',hasC(L,i)?{cor:b,v:e.h?e.h+' '+(e.v??1):'-'}:'']}});
+  if(M.side==1)r.push({c:['BOR',cell('bor.d'),cell('bor.dj',n3(-P.bor.dj)),'','']});r.push({c:['ID',cell(id+'.d'),cell(id+'.dj',n3(-P[id].dj)),'','']});return{t:'FORM, SIDA '+M.side,w:[30,104,90,90,86,86],h:['MOMENT','X','Z','P / BREDD','HÖRN'],r,num:1}}
+ if(s=='tool')return{t:'VERKTYG I REVOLVERN',w:[50,306,130],h:['VERKTYG','BREDD'],num:1,pre:'T ',r:P.tools.map(t=>({c:[t?TK[t]:'-',t=='sp'?cell('gw'):t=='av'?cell('av'):'']}))};
+ if(s=='blank')return{t:'ÄMNE OCH UPPSPÄNNING',w:[30,250,146,60],h:['UPPGIFT','VÄRDE',''],num:1,r:[{c:['MATERIAL',P.mat.toUpperCase(),'']},{c:['SUBSPINDEL',P.sub?'JA':'NEJ','']},...[['YD, YTTERDIAMETER','od'],['FÄRDIG LÄNGD','len'],['PLANMÅN SIDA 1','pm'],P.sub&&['PLANMÅN SIDA 2','pm2'],['UTSTICK','ut'],P.sub&&['GREPPLÄNGD','grip'],['MAX VARVTAL','max']].filter(Boolean).map(([n,p])=>({c:[n,cell(p,p=='max'?String(P.max):undefined),p=='max'?'v/min':'mm']}))]};
+ if(s=='add')return{t:'VÄLJ PROCESS',w:[30,126,330],h:['PROCESS',''],num:1,r:[...miss().map(p=>({k:p.key,c:[p.n,(p.side?`Sida ${p.side}. `:'')+desc(p.key)]})),{k:'nc',c:['NC-PROGRAM','En egen rad.']}]};
+ const er={};B.er.forEach(e=>{if(e.f&&e.k)er[e.k]=1});
+ return{t:'PROCESSPLÅT',w:[26,134,46,24,30,26,48,46,56,50],h:['MACHINING UNIT','REV','E','O1','O2','ROT.','CT.S','FEED','DJUP'],num:1,r:B.pr.map(p=>{const o=f=>cell(`ov.${p.key}.${f}`,f=='cs'?String(p[f]):n3(p[f]));return{s2:p.side==2,er:er[p.key],nc:p.key=='ut'||p.key.startsWith('nc')?p.key:'',c:p.kind?[p.n,p.t?'T'+String(p.t).padStart(3):'-',{v:p.e,r:1},{v:p.o||'',r:1},'',{v:p.rot,r:1,red:p.red},o('cs'),p.g=='th'?{v:n3(p.f),r:1}:o('f'),p.ap?o('ap'):'']:[p.n,'','','','','','','','']}})}}
+const eds=r=>r?r.c.filter(c=>c&&(c.p||c.cor)):[];
+const SK={proc:[['FORM','form',1],['VERKTYG','tool',1],['ÄNDRA\nLISTAN','edit',1],['TEST','test',1],['SKAPA\nPROGRAM','nc',1],['ÄMNE','blank',1],['SPARA\nIGF-DATA','save'],['SLUT','end']],
+ edit:[['LÄGG\nTILL','add',1],['TA\nBORT','pdel'],['FLYTTA\nUPP','pup'],['FLYTTA\nNER','pdn'],['FÖRESLÅ','sug'],0,0,['KLAR','proc']],
+ add:[0,0,0,0,0,0,['OK','ok'],['AVBRYT','edit']],
+ form:[['PLAN','+PLAN'],['LÄNGS','+LÄNGS'],['KONA','+KONA'],['GÄNGA','+GÄNGA'],['SPÅR','+SPÅR'],['TA\nBORT','edel'],['SIDA','side'],['KLAR','proc']],
+ tool:[['GROV\nUTV','=gy'],['FIN\nUTV','=fy'],['GÄNG-\nSTÅL','=gn'],['SPÅR-\nSTÅL','=sp'],['BORR','=bo'],['SVARV-\nBOM','=id'],['AVSTICK','=av'],['KLAR','proc']],
+ blank:[['STÅL','mStål'],['ROST-\nFRITT','mRostfritt'],['ALUMI-\nNIUM','mAluminium'],['SUB\nJA/NEJ','sub'],0,['RÄKNA\nUT','calc'],0,['KLAR','proc']],
+ test:[['PROCESS\nPLÅT','proc'],['CYKEL\nSTART','start'],['SLIDE\nHOLD','hold'],['RESET','reset'],0,['ENKEL\nBLOCK','sb'],['SNABBT','fast'],['BYT\nBILD','winv']],
+ nc:[['PROCESS\nPLÅT','proc'],0,0,['TEST','test',1],0,0,0,['KLAR','proc']],man:[['PROCESS\nPLÅT','proc'],0,0,['TEST','test',1],0,0,0,0],dlg:[0,0,0,0,0,0,['OK','ok'],['UT','esc']]};
+const soft=()=>{const k=(M.scr=='proc'&&M.menu=='edit'?SK.edit:SK[M.scr]).slice();if(M.scr=='form')k[6]=P.sub?['SIDA '+(3-M.side),'side']:0;return k};
+const TT={form:['Form','Detaljens mått, moment för moment. X är diameter och Z är minus in i detaljen.'],tool:['Verktyg','Revolverns tolv platser. Välj plats med pilarna och verktyg med F1 till F7. BS tömmer platsen.'],proc:['Processplåt','Alla processer i ordning. Vita rutor går att ändra.'],edit:['Ändra listan','Lägg till, ta bort eller flytta processer.'],add:['Lägg till','Välj process med pilarna och tryck OK. Den hamnar efter raden du stod på.'],blank:['Ämne','Stången du börjar med och hur den sitter.'],nc:['Skapa program','Så kan NC-programmet se ut, förenklat.'],test:['Test','Här kör du programmet. Den gröna knappen startar.']};
+function goP(s){const e=s=='edit';if(M.scr=='proc'&&s!='proc'&&!e)M.prow=M.row;M.menu=e?'edit':'';M.scr=e?'proc':s;M.col=0;M.buf='';M.top=0;M.msg='';M.row=M.scr=='proc'?Math.max(0,Math.min(M.prow,B.pr.length-1)):s=='form'?Math.max(0,P['el'+M.side].length-1):0;if(s=='test')M.mode='auto';tell(...(TT[s]||['','']))}
+function screen(n=now()){const R=M.scr=='nc'?null:rows(),scr=M.scr,live=scr=='test',run_=live&&M.ran&&n.i>=0,L=R?.r.length||0;
+ if(run_)M.row=n.i;M.row=Math.max(0,Math.min(M.row,L-1));const E=eds(R?.r[M.row]);M.col=Math.max(0,Math.min(M.col,E.length-1));if(M.row<M.top)M.top=M.row;if(M.row>M.top+14)M.top=M.row-14;M.top=Math.max(0,Math.min(M.top,L-15));
+ const halt=n.halt&&live,al=M.alarm||(halt?'STOPP: '+B.al.t:''),col=al?'#ff4a3a':run?'#35d04a':'#e8a93a',d=new Date();
+ set($('st'),`<svg viewBox="0 0 34 30"><path d="M1 1h23l9 14-9 14H1z" fill="none" stroke="${col}" stroke-width="2"/><path d="M5 12h9V7l10 8-10 8v-5H5z" fill="${col}"/></svg><svg viewBox="0 0 34 30"><path d="M4 7h26v16H4zM17 11v8" stroke="${run?'#35d04a':'#6e7678'}" stroke-width="2" fill="none"/></svg><span>S.T.M</span><span style="color:#ff6a5a">${M.es?'NÖDSTOPP':al?'ALARM':''}</span><time>${d.toLocaleDateString('sv')}\n${d.toLocaleTimeString('sv').slice(0,5)}</time>`);
+ set($('t1'),`<span>${scr=='man'?'MANUELL DRIFT':live?'AUTODRIFT':scr=='tool'?'VERKTYGSDATA':'PROGRAMHANTERING'}</span><span>${esc(file())}.MIN</span><em>${live&&n.D>0||scr=='form'&&M.side==2?2:1} SPINDEL</em>`);
+ set($('t2'),`<span>IGF     AD0:\\${esc(file())}.PET</span><button class="tab ${scr!='nc'?'on':''}" data-a="proc" tabindex="-1">IGF-DATA</button><button class="tab ${scr=='nc'?'on':''}" data-a="nc" tabindex="-1" style="margin-right:44px">NC-PROGRAM</button>`);
+ let h;if(scr=='nc')h=`<pre tabindex="0">${esc(code())}</pre>`;
+ else{const seen=R.r.slice(M.top,M.top+15);h=`<div class="tb"><div class="cap"><span>${R.t}${L>15?`  (${M.top+1} TILL ${M.top+seen.length} AV ${L})`:''}</span>${live?`<b id="clk"></b>`:''}</div><table><colgroup>${R.w.map(w=>`<col style="width:${w}px">`).join('')}</colgroup><tr><th></th>${R.h.map(x=>`<th>${x}</th>`).join('')}</tr>`
+  +seen.map((r,j)=>{const i=j+M.top,cur=i==M.row,sel=cur&&!live&&scr!='man'&&scr!='dlg'?E[M.col]:null;return`<tr data-r="${i}" class="${r.s2?'s2 ':''}${r.er?'er ':''}${run_&&cur?'run':cur&&!live?'cur':''}"><td class="r">${(R.pre||'')+(i+1)}</td>${r.c.map(c=>c&&typeof c=='object'?`<td class="${c.p||c.cor?'r w':c.r?'r':''}${c.red?' red':''}${sel==c?' sel':''}"${c.p||c.cor?` data-c="${eds(r).indexOf(c)}"`:''}>${esc(sel==c&&M.buf?M.buf:c.v)}</td>`:`<td${/^-?\d/.test(c)?' class="r"':''}>${esc(c)}</td>`).join('')}</tr>`}).join('')+`</table>${L?'':'<p>Listan är tom.</p>'}</div>`;
+  h+='<div class="gr"><dl id="rd"></dl><svg id="g" viewBox="0 0 290 330" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>'}
+ if(scr=='dlg')h+=`<div class="dlg" role="dialog" aria-label="NC-program"><h4>NC-PROGRAM</h4><textarea id="ta" spellcheck="false" aria-label="NC-rad">${esc(M.tmp)}</textarea></div>`;
+ $('scr').dataset.s=scr;set($('main'),h);clock(n);
+ set($('inp'),`<b>${esc(M.buf)}_</b><span class="${al?'al':''}">${esc(al||M.msg)}</span>`);
+ set($('soft'),'<i></i>'+soft().map((s,i)=>s?`<button data-k="F${i+1}" tabindex="-1" class="${s[2]?'c':''}">${s[0]}</button>`:'<i></i>').join('')+(scr=='proc'?'<button data-k="next" tabindex="-1" aria-label="Fler menyer">▶</button>':'<i></i>'));
+ lamps(n);check2();G(n)}
+const clock=n=>{const c=$('clk');if(c)c.textContent=tm(n.real)+'/'+tm(B.real)};
+function lamps(n){const on=new Set(M.lit);on.add(M.ax);on.add('m'+M.mul);on.add('A');on.add(n.D>0?'S2':'S1');on.add(run&&n.p?.kind?'scw':'sstop');if(M.mode=='man')on.add('hw');all('.k[data-lamp]').forEach(b=>b.classList.toggle('lit',on.has(b.dataset.k)));const s=M.scr=='test'||M.scr=='man'?'op':M.scr=='tool'?'tool':'prog';all('[data-l]').forEach(i=>i.classList.toggle('on',i.dataset.l==M.mode||i.dataset.l==s));hint(n)}
+// Hjälpen: vilken knapp som är nästa steg för just det här programmet
+const PG=['blank','tool','form','form','blank','proc'];
+function nx(n){if(M.es)return['estop','Lossa nödstoppet. Tryck på det igen.'];if(M.need)return['reset','Tryck RESET.'];if(run)return['','Programmet går. Titta i luckan och på skärmen.'];if(M.door)return['dclose','Stäng luckan.'];
+ if(M.scr=='dlg')return['F7','Skriv raden och tryck F7, OK.'];if(M.mode=='man')return['prog','Tryck på den tända knappen för att gå tillbaka till programmet.'];if(M.buf)return['write','Tryck WRITE, den höga knappen. På datorn går Enter lika bra.'];
+ if(M.ny&&M.scr=='form'){const c=eds(rows().r[M.row])[M.col],f=c?.p?.split('.').pop();if(f)return['',`Skriv ${{x:'X, diametern',z:'Z, längden',p:'P, gängans stigning',b:'spårets bredd'}[f]}, med sifferknapparna. Tryck sedan WRITE.`]}
+ if(M.scr=='add')return['F7','Välj rad med pilarna och tryck F7, OK.'];
+ const e=B.er.find(e=>e.f||e.todo),back=()=>M.scr=='test'||M.scr=='nc'?['F1','Tryck F1, PROCESSPLÅT.']:['F8','Tryck F8, KLAR.'];
+ if(e){const g=PG[e.b],L=P['el'+M.side];if(M.scr!=g){if(M.scr=='form'&&L.length&&!e.f)return['F8','Lägg till fler moment med F1 till F5. Tryck F8, KLAR, när sidan är färdig.'];if(M.scr!='proc'||M.menu)return back();const[f,t]={blank:['F6','ÄMNE'],tool:['F2','VERKTYG'],form:['F1','FORM']}[g];return[f,`Tryck ${f}, ${t}.${e.f?' '+e.t:''}`]}
+  if(g=='form'){if(M.side!=e.b-1)return['F7',L.length?`Lägg till fler moment med F1 till F5. Tryck F7, SIDA ${e.b-1}, när sidan är färdig.`:`Tryck F7, SIDA ${e.b-1}.`];return L.length?['',e.t]:['F1','Tryck F1, PLAN. Då får du första diametern.']}
+  if(e.b==4)return['F6','Tryck F6, RÄKNA UT. '+e.t];if(g=='proc'&&e.fix)return M.menu?['F5','Tryck F5, FÖRESLÅ. Då läggs processerna in.']:['F3','Tryck F3, ÄNDRA LISTAN.'];return['',e.t]}
+ if(M.scr=='test')return n.end?['','Klart. Tryck RESET och den gröna knappen för att köra igen.']:['start','Tryck på den gröna knappen, cykelstart.'];
+ if(M.scr!='proc'||M.menu)return M.scr=='form'?['F8','Lägg till fler moment med F1 till F5. Tryck F8, KLAR, när formen är färdig.']:back();return['F4','Tryck F4, TEST.']}
+function hint(n=now()){all('.hint').forEach(b=>b.classList.remove('hint'));const[k,t]=nx(n);$('nxt').hidden=!M.help;$('nxt').lastChild.textContent=t;if(M.help&&k)[...all('.k,.rnd')].find(b=>b.dataset.k==k)?.classList.add('hint')}
+function check2(){set($('msg2'),B.er.slice(0,4).map((e,i)=>`<li><button data-e="${i}" class="${e.f?'fel':''}"><b>${e.f?'Fel: ':e.todo?'Kvar: ':'Tänk på: '}</b>${esc(e.t)}</button></li>`).join('')||'<li>Inga fel enligt övningens regler.</li>')}
+function tell(a,b){const s=$('tx').children;s[0].textContent=a;s[1].textContent=b}
+// Ändringar går genom samma väg som i den vanliga vyn
+const change=()=>{edit();commit();fresh()};
+function write(){const R=M.scr=='nc'?null:rows(),r=R?.r[M.row],c=eds(r)[M.col],b=M.buf.trim();
+ if(M.scr=='add')return act('ok');if(!r||M.scr=='test'||M.scr=='man')return M.msg='INGET ATT SKRIVA IN HÄR';
+ if(r.nc&&!b){M.scr='dlg';M.nc=r.nc;M.tmp=r.nc=='ut'?P.nc:P.txt[r.nc]||'';return M.msg='SKRIV NC-RADEN. OK SPARAR'}
+ if(!c)return M.buf='',M.msg='RADEN HAR INGA VÄRDEN ATT ÄNDRA';if(!b)return M.msg='SKRIV ETT VÄRDE FÖRST';M.buf='';
+ if(c.cor){const m=/^([FRC]?) *(\d*\.?\d+)$/.exec(b),v=m&&+m[2];if(!m||v&&(v<LM.v[0]||v>LM.v[1]))return M.alarm='SKRIV TILL EXEMPEL F1 FÖR FAS ELLER R2 FÖR RADIE';setp(c.cor+'h',v?m[1]=='R'||!m[1]&&getp(c.cor+'h')=='R'?'R':'F':'');if(v)setp(c.cor+'v',v);M.msg=v?'HÖRNET ÄR ÄNDRAT':'SKARPT HÖRN'}
+ else{const f=c.p.split('.').pop();let v=Number(b);const[lo,hi]=LM[f];if(f=='z'||f=='dj')v=Math.abs(v);if(!isFinite(v)||v<lo||v>hi)return M.alarm=`VÄRDET SKA VARA ${lo} TILL ${hi}`;setp(c.p,f=='z'?-v:v);M.msg='INSKRIVET';if(M.ny)M.ny--}
+ if(M.col<eds(r).length-1)M.col++;change()}
+function act(a){const s=()=>arr(),key=B.pr[M.row]?.key;
+ if(TT[a])goP(a);
+ else if(a[0]=='+'){const k='el'+M.side,L=P[k],n=a.slice(1),i=Math.min(M.row,L.length-1);if(!L.length&&n!='PLAN'){M.alarm='BÖRJA MED PLAN';return}const e=newEl(n,L.slice(0,i+1));L.splice(i+1,0,e);M.row=i+1;M.col=0;M.buf='';M.ny=EL[n].length;M.msg='SKRIV VÄRDET OCH TRYCK WRITE';tell(n,{PLAN:'Går utåt till en ny diameter. Skriv X.',LÄNGS:'Går inåt på samma diameter. Skriv Z.',KONA:'Går snett. Skriv X, tryck WRITE, skriv Z.',GÄNGA:'Gänga till Z. Skriv Z och sedan stigningen P.',SPÅR:'Spår nedåt. Skriv X i botten och sedan bredden.'}[n]);change()}
+ else if(a=='edel'){const L=P['el'+M.side];if(M.row>=L.length)M.msg='BOR OCH ID TAS BORT MED VÄRDET 0';else{L.splice(M.row,1);M.row=Math.max(0,M.row-1);tell('Ta bort','Momentet är borta. Ångra finns högst upp på sidan.');change()}}
+ else if(a=='side'){M.side=3-M.side;goP('form');tell('Sida '+M.side,M.side==2?'Sidan som subspindeln svarvar. Även här är Z minus in i detaljen.':'Sidan som huvudspindeln svarvar.')}
+ else if(a[0]=='='){P.tools[M.row]=a.slice(1);M.msg='INLAGT PÅ PLATS '+(M.row+1);tell('Verktyg',TK[a.slice(1)]+' ligger på plats '+(M.row+1)+'.');change()}
+ else if(MF[a.slice(1)]&&a[0]=='m'){P.mat=a.slice(1);tell('Material','Ändrar förslagen på skärhastighet.');change()}
+ else if(a=='sub'){P.sub=P.sub?0:1;M.side=1;tell('Subspindel',P.sub?'Båda sidorna svarvas.':'Bara sida 1 svarvas, sedan kapas detaljen av.');change()}
+ else if(a=='calc'){fix('setup');M.msg='UTSTICK OCH GREPP ÄR UTRÄKNADE';tell('Räkna ut','Övningen räknar fram utstick och grepplängd. Marginalerna är påhittade, så ta inte med måtten till maskinen.')}
+ else if(a=='sug'){if(!miss().length&&B.pr.length)M.msg='INGET SAKNAS';else fix(B.pr.length?'miss':'all');tell('Föreslå','Lägger in processerna som formen behöver.')}
+ else if(a=='pdel'){if(key){s().splice(s().indexOf(key),1);M.row=Math.max(0,M.row-1);tell('Ta bort','Processen är borta. Ångra finns högst upp på sidan.');change()}}
+ else if(a=='pup'||a=='pdn'){const j=M.row+(a=='pup'?-1:1),q=B.pr[j]?.key;if(key&&q){const l=s(),x=l.indexOf(key),y=l.indexOf(q);[l[x],l[y]]=[l[y],l[x]];M.row=j;tell('Flytta','Processen byter plats med raden bredvid.');change()}}
+ else if(a=='save'){commit();save();M.msg='SPARAT I AD0:\\'+file()+'.PET';tell('Spara','Programmet är sparat i den här webbläsaren. Övningen sparar också av sig själv.')}
+ else if(a=='end')document.getElementById('back').click();
+ else if(a=='esc'){M.scr='proc';M.msg='';tell('Ut','Stänger rutan utan att spara.')}
+ else if(a=='ok'){if(M.scr=='dlg'){if(M.nc=='ut')P.nc=M.tmp;else P.txt[M.nc]=M.tmp;M.scr='proc';M.msg='NC-RADEN ÄR SPARAD';tell('OK','Raden är sparad i processplåten.');change()}
+  else{const l=s(),cur=B.pr[M.prow]?.key;let k=rows().r[M.row].k;if(k=='nc'){let n=1;while(l.includes('nc'+n))n++;k='nc'+n;P.txt[k]=''}l.splice(cur?l.indexOf(cur)+1:l.length,0,k);change();M.prow=B.pr.findIndex(p=>p.key==k);goP('edit');tell('OK','Processen ligger på rad '+(M.row+1)+'.')}}
+ else if(a=='fast'){M.fast=!M.fast;M.msg=M.fast?'SNABB VISNING PÅ':'SNABB VISNING AV';tell('Snabbt','Visar körningen fyra gånger snabbare.')}
+ else if(a=='winv')view(wide&&M.view=='lucka'?'allt':'lucka');
+ else press(a)}
+const reset=()=>{run=false;M.ran=0;st.t=1e9;stop=1e9};
+const sbStop=()=>{const p=M.lit.has('sb')&&B.pr.find(p=>p.t1>st.t+.01);stop=p&&p!=B.pr[B.pr.length-1]?p.t1:1e9};
+function jog(ax,d){if(M.mode!='man'){M.msg='TRYCK MANUAL FÖRST';return}const o=P.od/2,hit=()=>B.zs.some((z,i)=>z>=M.z&&z<=M.z+8&&B.raw.u[i]>M.x);
+ if(ax=='X'){const v=M.x;M.x=Math.max(0,Math.min(o+60,v+d));if(hit()){M.x=v;M.msg='STOPP: VERKTYGET ÄR VID ÄMNET'}}else if(ax=='Z'){const v=M.z;M.z=Math.max(B.zj+30,Math.min(P.pm+80,v+d));if(hit()){M.z=v;M.msg='STOPP: VERKTYGET ÄR VID ÄMNET'}}else if(ax=='W'&&P.sub)M.w=Math.max(0,Math.min(40,M.w-d));else M.msg='AXELN RÖR SIG INTE I ÖVNINGEN'}
+function type(c){const t=$('ta');if(t){t.setRangeText(c,t.selectionStart,t.selectionEnd,'end');M.tmp=t.value}else if(M.buf.length<12){M.buf+=c;M.msg='TRYCK WRITE FÖR ATT SKRIVA IN'}}
+const NO='C Y bs dry ml os mid air A B seq il mo tm tp sstop scl sccw scw Cl Cr ab rap S1 S2 hw mdi par mac info pw poff'.split(' ');
+function press(k){const h=H[k];if(h)tell(h[0],h[1]+(NO.includes(k)?' Gör inget i övningen.':''));if(!M.need)M.alarm='';if(k[0]!='_'&&!'write BS can'.split(' ').includes(k))M.ny=0;const ta=$('ta');
+ if(k=='__')tell('Knappen','Den här knappen finns på panelen men gör inget i övningen.');
+ else if(k[0]=='_')type(k[1]);
+ else if(/^F\d$/.test(k)){const s=soft()[k[1]-1];if(s){act(s[1]);if(!M.on)return;const t=$('tx').children[0];t.textContent=k+', '+s[0].replace('-\n','').replace('\n',' ').toLowerCase()}else tell(k,'Ingen meny över den här knappen just nu.')}
+ else if(k=='estop'){M.es=!M.es;run=false;M.need=1;M.alarm=M.es?'NÖDSTOPP INTRYCKT':'NÖDSTOPP LOSSAT. TRYCK RESET'}
+ else if(k=='reset'){if(M.es)M.alarm='LOSSA NÖDSTOPPET FÖRST';else{reset();M.need=0;M.alarm='';M.msg='NOLLSTÄLLT'}}
+ else if(k=='start'){if(M.need)M.alarm=M.es?'NÖDSTOPP INTRYCKT':'TRYCK RESET FÖRST';else if(M.door)M.alarm='LUCKAN ÄR ÖPPEN';else if(M.scr=='dlg')M.msg='TRYCK OK FÖRST';else if(!run){if(M.scr!='test')goP('test');if(!M.ran||st.t>=lim())st.t=0;M.ran=1;M.key='';M.msg='KÖR';sbStop();tell(...H.start);start();return}}
+ else if(k=='hold'){if(run){run=false;M.msg='STOPPAD. CYKELSTART FORTSÄTTER'}}
+ else if('XZCYW'.includes(k))M.ax=k;
+ else if(/^m\d+$/.test(k))M.mul=+k.slice(1);
+ else if(k=='dopen'){if(run)M.alarm='STOPPA PROGRAMMET FÖRST';else M.door=1}
+ else if(k=='dclose')M.door=0;
+ else if(k=='coff')M.lit.delete('cool');
+ else if('sb bs dry ml light os mid cool air scl'.split(' ').includes(k)){M.lit.has(k)?M.lit.delete(k):M.lit.add(k);if(k=='sb'&&run)sbStop()}
+ else if(k=='auto'||k=='op'){goP('test');if(k=='auto')tell(...H.auto)}
+ else if(k=='man'){if(run)M.alarm='STOPPA PROGRAMMET FÖRST';else{reset();M.mode='man';M.scr='man';M.menu='';M.buf='';M.x=P.od/2+40;M.z=P.pm+34;M.w=0;M.msg='VÄLJ AXEL OCH VRID PÅ RATTEN'}}
+ else if(k=='prog'||k=='tool'){if(run)M.alarm='STOPPA PROGRAMMET FÖRST';else{M.mode='auto';goP(k=='tool'?'tool':'proc')}}
+ else if(k=='ju')jog('X',5);else if(k=='jd')jog('X',-5);else if(k=='jl')jog('Z',-5);else if(k=='jr')jog('Z',5);else if(k=='Wl')jog('W',-5);else if(k=='Wr')jog('W',5);
+ else if(k=='next'){if(M.scr=='proc')goP(M.menu?'proc':'edit')}
+ else if(k=='BS'){if(ta){const a=ta.selectionStart,b=ta.selectionEnd;ta.setRangeText('',a==b?Math.max(0,a-1):a,b,'end');M.tmp=ta.value}else if(M.buf)M.buf=M.buf.slice(0,-1);else if(M.scr=='tool'&&P.tools[M.row]){P.tools[M.row]='';M.msg='PLATSEN ÄR TOM';change()}}
+ else if(k=='can')M.buf='';
+ else if(k=='up'||k=='down'){if(M.scr=='nc')$('main').firstChild.scrollBy(0,k=='up'?-57:57);else if(!ta&&!run){M.row=Math.max(0,M.row+(k=='up'?-1:1));M.col=0;M.buf=''}}
+ else if(k=='left'||k=='right'){if(!ta){M.col=Math.max(0,M.col+(k=='left'?-1:1));M.buf=''}}
+ else if(k=='write'){if(ta)type('\n');else write()}
+ if(M.on){screen();win(now())}}
+function turn(d,u){const id=d.dataset.d;M[id]=Math.max(0,Math.min(+d.dataset.max,M[id]+10*u));tell(H[id][0]+': '+M[id],H[id][1]+' Tryck till vänster för mindre och till höger för mer.');dials()}
+// Storlek: hela maskinen på bred skärm, delarna under varandra på smal
+const V={allt:['Vid maskinen',0,0,1720,964],panel:['Panelen',340,0,1380,964],skarm:['Skärmen',340,0,900,640],tang:['Tangentbordet',1242,0,478,640],maskin:['Maskinknapparna',340,638,1380,326],lucka:['Luckan',0,40,340,640]},BX={lucka:[0,0,340,964],skarm:[340,0,900,638],tang:[1242,0,478,638],maskin:[340,640,1380,324]};
+function fit(){if(!sr||!M.on)return;const h=host(),W=h.clientWidth||innerWidth,F=!!document.fullscreenElement;wide=W>=1000;$('all').className=wide?'wide':'stack';if(wide?$('top').contains($('say')):!$('top').contains($('say')))wide?$('room').after($('say')):$('top').append($('say'));
+ if(!V[M.view]||!wide&&['allt','panel'].includes(M.view))M.view=wide?'allt':'skarm';
+ const box=(k,w,hh,s,x,y)=>{const b=$('b-'+k);b.style.cssText=`width:${w*s}px;height:${hh*s}px;left:${x}px;top:${y}px`;b.firstElementChild.style.cssText=`width:${w}px;height:${hh}px;transform:scale(${s})`};
+ if(wide){const v=V[M.view],H=innerHeight-(F?$('say').offsetHeight:Math.max(0,h.getBoundingClientRect().top+scrollY)+$('say').offsetHeight);let s=Math.min(W/v[3],Math.max(H,430)/v[4],1.5);if(M.view=='allt'||M.view=='panel')s=Math.max(s,Math.min(W/v[3],.58));$('size').style.cssText=`width:${v[3]*s}px;height:${v[4]*s}px`;for(const[k,b]of Object.entries(BX))box(k,b[2],b[3],s,(b[0]-v[1])*s,(b[1]-v[2])*s)}
+ else{$('size').style.cssText='';const nar=W<620;$('all').classList.toggle('nar',nar);const w=nar?560:900,s=Math.min(W/w,nar?1:Math.max(.62,innerHeight*.5/638)),m=nar?460:820;box('skarm',w,638,s,0,0);box('tang',478,545,Math.min(1.1,W/478),0,0);const ms=Math.min(1,W/m);box('maskin',m,nar?1310:654,ms,0,0);box('lucka',340,680,Math.min(.8,W/340),0,0)}
+ set($('views'),Object.entries(V).filter(([k])=>wide||!['allt','panel'].includes(k)).map(([k,v])=>`<button data-v="${k}">${v[0]}</button>`).join(''));all('[data-v]').forEach(b=>wide?b.setAttribute('aria-pressed',b.dataset.v==M.view):b.removeAttribute('aria-pressed'))}
+function view(k){M.view=k;fit();if(!wide){const b=$('b-'+k);k=='skarm'?$('room').scrollIntoView({block:'start'}):scrollTo(0,scrollY+b.getBoundingClientRect().top-$('top').offsetHeight)}}
+function init(){sr=host().attachShadow({mode:'open'});sr.innerHTML=`<style>${CSS_}</style><div id="all" class="wide"><div id="room" tabindex="0" aria-label="Svarvens panel"><div id="size">
+<div class="bx" id="b-lucka"><div id="door"><div class="frame"><svg id="win" viewBox="0 0 276 576" role="img" aria-label="Svarven genom luckan"></svg></div><p>Övningsmaskin<br>Liknar OSP-P300L. Inte gjord av Okuma.</p><div class="grip"></div></div></div>
+<div id="top"><div class="bx" id="b-skarm"><div class="pl"><div id="name">ÖVA P300L</div><div id="bez"><div id="scr"><div class="st" id="st"></div><div class="t1" id="t1"></div><div class="t2" id="t2"></div><div id="main"></div><div id="side" aria-hidden="true"></div><div id="inp"></div><div id="soft"></div></div></div><div id="fk"></div></div></div></div>
+<div class="bx" id="b-tang"><div class="pl"><div id="kb"></div></div></div><div class="bx" id="b-maskin"><div id="mc"></div></div></div></div>
+<div id="say"><p id="tx" role="status"><b></b><span></span></p><p id="nxt"><b>Nästa steg</b><span></span></p><small>Knapparna är inte kontrollerade mot Okumas manual</small></div>
+<div id="row"><div id="views" role="group" aria-label="Var du står"></div><button id="hlp" aria-pressed="true">Visa nästa steg</button><button id="full">Helskärm</button></div>
+<div id="chk2"><h2>Kontroll</h2><ul id="msg2"></ul><small>Gränserna är påhittade för övning. De visar inte om jobbet är säkert i maskinen.</small></div></div>`;
+ parts();dials();
+ $('views').onclick=e=>{const b=e.target.closest('[data-v]');if(b)view(b.dataset.v)};
+ $('hlp').onclick=()=>{M.help=!M.help;$('hlp').setAttribute('aria-pressed',!!M.help);hint()};
+ $('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():host().requestFullscreen?.();if(p)p.catch(()=>tell('Helskärm','Gick inte att öppna här. Tryck F11 i webbläsaren i stället.'));else tell('Helskärm','Finns inte i den här webbläsaren.')};
+ $('msg2').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const m=B.er[b.dataset.e];if(!m)return;run=false;M.mode='auto';if(m.b==2||m.b==3)M.side=m.b-1;goP(PG[m.b]);const i=m.k?B.pr.findIndex(p=>p.key==m.k):-1;if(i>=0&&M.scr=='proc')M.row=i;tell(m.f?'Fel':m.todo?'Kvar':'Tänk på',m.t);screen();win(now());$('room').scrollIntoView({block:'nearest'})};
+ $('room').onclick=e=>{const q=s=>e.target.closest(s),a=q('[data-a]'),d=q('[data-d]'),k=q('[data-k]'),r=q('[data-r]');if(e.detail&&!q('textarea,pre'))$('room').focus({preventScroll:true});
+  const side=b=>{const g=b.getBoundingClientRect();return!e.detail||e.clientX>g.left+g.width/2?1:-1};
+  if(d)turn(d,side(d));else if(k&&k.dataset.k=='wheel'){const u=side(k);M.hw+=u*14.4;tell(...H.wheel);jog(M.ax,u*({1:.1,10:1,50:5}[M.mul]));dials();screen();win(now())}
+  else if(k)press(k.dataset.k);else if(a){if(!run){M.mode='auto';goP(a.dataset.a)}screen()}
+  else if(r&&!run&&!['test','man','dlg'].includes(M.scr)){const c=q('td'),same=M.row==+r.dataset.r;M.row=+r.dataset.r;M.col=c?.dataset.c?+c.dataset.c:0;M.buf='';if(rows().r[M.row].nc)M.msg='TRYCK WRITE FÖR ATT ÖPPNA RADEN';screen()}
+  const t=$('ta');if(t&&k)t.focus({preventScroll:true})};
+ sr.addEventListener('input',e=>{if(e.target.id=='ta')M.tmp=e.target.value});
+ sr.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const T=e.target,ta=T.id=='ta';if(!$('room').contains(T))return;if(/^F[1-8]$/.test(e.key)){e.preventDefault();press(e.key);return}if(ta)return;
+  if(T.dataset.d&&/^Arrow/.test(e.key)){e.preventDefault();turn(T,/Up|Right/.test(e.key)?1:-1);return}if(T.tagName=='BUTTON'&&/^(Enter| )$/.test(e.key))return;
+  const k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'write',Backspace:'BS',Delete:'BS',Escape:'can',',':'_.'}[e.key]||(/^[0-9A-Za-zÅÄÖåäö.+\-*/=() ]$/.test(e.key)?'_'+e.key.toUpperCase():'');if(k){e.preventDefault();press(k)}});
+ addEventListener('resize',fit);document.addEventListener('fullscreenchange',()=>{fit();$('full').textContent=document.fullscreenElement?'Avsluta helskärm':'Helskärm'})}
+return Object.assign(M,{
+ open(){if(!sr)init();Object.assign(M,{ran:0,mode:'auto',scr:'proc',menu:'',side:1,row:0,col:0,top:0,prow:0,buf:'',msg:'',alarm:'',need:0,es:0,door:0,key:'',ny:0});tell('Maskinpanelen','Tryck på knapparna med musen, eller skriv på datorns tangentbord. F1 till F8 och Enter fungerar också.');fit()},
+ draw(){const n=now(),k=[M.scr,n.i,n.halt,n.end,run].join();if(run&&!calm.matches)ph+=.25;if(run&&k==M.key){if(M.scr=='test'){G(n);clock(n)}}else{if(k!=M.key&&!run&&M.ran){if(n.halt){M.alarm='';tell('Stopp',B.al.t)}else if(n.end){M.msg='PROGRAMMET ÄR SLUT';tell('Slut',endMsg())}else if(M.msg=='KÖR')M.msg='ENKELBLOCK: TRYCK CYKELSTART'}M.key=k;screen(n)}win(n)},
+ ovr(){const v=B.mv.find(v=>st.t<v.t+v.d);return(M.fast?4:1)*(v&&!v.ev?(v.f?M.feed:M.rapid)/100:1)},fit,
+ tab:()=>({blank:0,tool:1,form:M.side+1,nc:6})[M.scr]??5})})();
 const hot=window.claude?.hot;hot?.snapshot(()=>{save();return S});
 new ResizeObserver(()=>{const w=$('view').clientWidth;if(w){fs=Math.max(15,15*960/w);if(B)draw()}}).observe($('stage'));
 let up=0;const begin=d=>{if(!up){up=1;boot(d)}};hot?.ready?hot.ready(begin):begin(hot?.data);
