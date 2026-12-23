@@ -34,14 +34,14 @@ select,input:not([type=range]){font:600 17px/1.3 Barlow,"Segoe UI",sans-serif;fo
 /* redigering */
 #task{background:var(--pick);padding:14px var(--pad)}#task p{margin:0 0 10px;font-size:18px}#task button:not(.go){border-color:currentColor}
 main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;border-top:1px solid var(--line)}
-.left{position:sticky;top:0;max-height:100vh;overflow:auto}
+html{scrollbar-gutter:stable}.left{position:sticky;top:0;max-height:100vh;overflow:auto;scrollbar-gutter:stable;scrollbar-width:thin}
 #stage{position:relative;background:var(--scene)}
 svg{display:block;width:100%;height:auto}
 #view text{font-family:Barlow,sans-serif;font-weight:600;fill:#fff;paint-order:stroke;stroke:#0b3940;stroke-width:.28em;stroke-linejoin:round}#view .bn{fill:#0f272b;stroke:none}#view [data-row]{cursor:pointer}
 .seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px;padding:8px 14px}.seg button:first-child{border-radius:4px 0 0 4px;margin:0}.seg button:last-child{border-radius:0 4px 4px 0}
 #ctl{background:var(--scene);color:#fff;padding:2px var(--pad) 16px}#ctl button{border-color:#6fa5aa}#ctl .go{background:#ffd23f;color:#0f272b;border-color:#ffd23f;min-width:104px}#ctl [aria-pressed=true]{background:#fff;color:#0f272b}
 #ctl .bar{justify-content:space-between}
-#ctl .top{display:flex;gap:12px;align-items:center;padding-top:8px;min-height:62px}#now{flex:1;font-size:19px;font-weight:600;min-height:1.5em;line-height:1.35;padding:2px 0}#now.stop{background:#fff;color:#a32205;padding:8px 12px;border-radius:4px}
+#ctl .top{display:flex;gap:12px;align-items:center;padding-top:8px;min-height:66px}#now{flex:1;font-size:19px;font-weight:600;min-height:1.5em;line-height:1.35;padding:2px 0}#now.stop{background:#fff;color:#a32205;padding:8px 12px;border-radius:4px}
 .read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
 .read b{display:block;font:700 25px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}.read span{font-size:14px;color:#bfe0e1}
 input[type=range]{width:100%;height:44px;accent-color:#ffd23f;margin:0;display:block}
@@ -71,7 +71,7 @@ footer{padding:16px var(--pad) 28px;color:var(--soft);font-size:15px;border-top:
 #home+footer{max-width:none}
 [hidden]{display:none!important}
 @media(max-width:900px){.two,main{grid-template-columns:minmax(0,1fr)}.left{display:contents}#stage{position:sticky;top:0;z-index:5}#stage{order:1}#ctl{order:2}#side{order:3;scroll-margin-top:47vw}#chk{order:4;border-top:1px solid var(--line)}}
-@media(max-width:480px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{font-size:15px;padding:6px 7px}nav small{display:inline;margin-right:5px}nav i{top:-7px;right:4px;background:var(--bg);padding:0 3px;line-height:1.2}nav [aria-current] i{color:var(--red)}.tools{grid-template-columns:minmax(0,1fr)}.add{grid-template-columns:repeat(3,minmax(0,1fr))}.fl strong{flex-basis:100%}#ctl .seg button{padding:8px 10px}}
+@media(max-width:480px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{font-size:15px;padding:6px 7px}nav small{display:inline;margin-right:5px}nav i{top:-7px;right:4px;background:var(--bg);padding:0 3px;line-height:1.2}nav [aria-current] i{color:var(--red)}.tools{grid-template-columns:minmax(0,1fr)}.add{grid-template-columns:repeat(3,minmax(0,1fr))}.fl strong{flex-basis:100%}#ctl .seg button{padding:8px 10px}#ctl .top{flex-wrap:wrap;gap:6px}#now{flex-basis:100%;min-height:calc(2.7em + 4px)}}
 </style></head><body>
 <section id="home"><h1>Öva IGF med subspindel</h1><p>Programmera en detalj från tomt ämne till färdigt jobb. Den ritade svarven kör programmet och stannar om något är fel.</p>
 <div class="bar"><button id="install" hidden>Installera som app</button></div>
